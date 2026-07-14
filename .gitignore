@@ -1,0 +1,31 @@
+# Variables sensibles
+.env
+**/.env
+
+# Configuración local de Odoo
+docker/config/odoo.conf
+
+# Odoo
+*.pyc
+__pycache__/
+*.log
+sessions/
+filestore/
+
+# PostgreSQL y respaldos
+database/backups/*.dump
+database/backups/*.sql
+database/backups/*.backup
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE
+.vscode/
+.idea/
+
+# Temporales
+*.tmp
+*.swp
