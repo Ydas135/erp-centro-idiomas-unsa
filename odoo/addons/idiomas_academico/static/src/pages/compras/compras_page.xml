@@ -1,0 +1,840 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<templates xml:space="preserve">
+
+    <t t-name="idiomas_academico.ComprasPage">
+        <div class="idiomas-compras-page">
+
+            <!-- CABECERA -->
+            <header class="compras-header">
+                <div>
+                    <span class="compras-eyebrow">
+                        Abastecimiento
+                    </span>
+
+                    <h1>Gestión de Compras</h1>
+
+                    <p>
+                        Registra proveedores, genera órdenes de compra
+                        y recibe materiales en el inventario.
+                    </p>
+                </div>
+
+                <div class="compras-header-actions">
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        t-on-click="openProveedorModal"
+                    >
+                        <i class="fa fa-truck me-2"/>
+                        Nuevo proveedor
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn-primary"
+                        t-on-click="openCompraModal"
+                    >
+                        <i class="fa fa-plus me-2"/>
+                        Nueva compra
+                    </button>
+                </div>
+            </header>
+
+            <!-- LOADING -->
+            <div
+                t-if="state.loading"
+                class="compras-loading"
+            >
+                <i class="fa fa-spinner fa-spin"/>
+                <span>Cargando compras...</span>
+            </div>
+
+            <t t-else="">
+
+                <!-- KPI -->
+                <section class="compras-kpis">
+
+                    <article class="kpi-card">
+                        <div class="kpi-icon">
+                            <i class="fa fa-shopping-cart"/>
+                        </div>
+
+                        <div>
+                            <span>Total de compras</span>
+                            <strong
+                                t-esc="state.resumen.total_compras"
+                            />
+                        </div>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-icon">
+                            <i class="fa fa-file-text-o"/>
+                        </div>
+
+                        <div>
+                            <span>En borrador</span>
+                            <strong
+                                t-esc="state.resumen.compras_borrador"
+                            />
+                        </div>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-icon">
+                            <i class="fa fa-clock-o"/>
+                        </div>
+
+                        <div>
+                            <span>Por recibir</span>
+                            <strong
+                                t-esc="state.resumen.compras_confirmadas"
+                            />
+                        </div>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-icon">
+                            <i class="fa fa-money"/>
+                        </div>
+
+                        <div>
+                            <span>Total comprado</span>
+                            <strong
+                                t-esc="formatCurrency(
+                                    state.resumen.monto_total
+                                )"
+                            />
+                        </div>
+                    </article>
+
+                </section>
+
+                <!-- FILTROS -->
+                <section class="compras-toolbar">
+
+                    <div class="compras-search">
+                        <i class="fa fa-search"/>
+
+                        <input
+                            type="search"
+                            placeholder="Buscar por orden, proveedor o referencia..."
+                            t-att-value="state.busqueda"
+                            t-on-input="onSearchInput"
+                        />
+                    </div>
+
+                    <select
+                        class="compras-filter"
+                        t-att-value="state.filtroEstado"
+                        t-on-change="onStateFilterChange"
+                    >
+                        <option value="todos">
+                            Todos los estados
+                        </option>
+
+                        <option value="draft">
+                            Borrador
+                        </option>
+
+                        <option value="purchase">
+                            Confirmadas
+                        </option>
+
+                        <option value="done">
+                            Recibidas
+                        </option>
+
+                        <option value="cancel">
+                            Canceladas
+                        </option>
+                    </select>
+
+                    <button
+                        type="button"
+                        class="btn-refresh"
+                        t-on-click="loadData"
+                        title="Actualizar"
+                    >
+                        <i class="fa fa-refresh"/>
+                    </button>
+
+                </section>
+
+                <!-- TABLA -->
+                <section class="compras-table-card">
+
+                    <div class="table-responsive">
+                        <table class="compras-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Orden</th>
+                                    <th>Fecha</th>
+                                    <th>Proveedor</th>
+                                    <th>Referencia</th>
+                                    <th>Estado</th>
+                                    <th class="text-end">
+                                        Total
+                                    </th>
+                                    <th class="text-end">
+                                        Acciones
+                                    </th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr
+                                    t-foreach="state.comprasFiltradas"
+                                    t-as="compra"
+                                    t-key="compra.id"
+                                >
+                                    <td>
+                                        <button
+                                            type="button"
+                                            class="purchase-link"
+                                            t-on-click="() => this.openDetail(compra)"
+                                        >
+                                            <t
+                                                t-esc="
+                                                    compra.name ||
+                                                    compra.numero
+                                                "
+                                            />
+                                        </button>
+                                    </td>
+
+                                    <td>
+                                        <t
+                                            t-esc="formatDate(
+                                                compra.date_order ||
+                                                compra.fecha
+                                            )"
+                                        />
+                                    </td>
+
+                                    <td>
+                                        <strong
+                                            t-esc="
+                                                compra.proveedor ||
+                                                compra.proveedor_nombre
+                                            "
+                                        />
+                                    </td>
+
+                                    <td>
+                                        <t
+                                            t-esc="
+                                                compra.referencia ||
+                                                compra.partner_ref ||
+                                                '-'
+                                            "
+                                        />
+                                    </td>
+
+                                    <td>
+                                        <span
+                                            class="purchase-status"
+                                            t-att-class="getStateClass(compra)"
+                                        >
+                                            <t
+                                                t-esc="getStateLabel(compra)"
+                                            />
+                                        </span>
+                                    </td>
+
+                                    <td class="text-end purchase-total">
+                                        <t
+                                            t-esc="formatCurrency(
+                                                compra.amount_total ||
+                                                compra.total
+                                            )"
+                                        />
+                                    </td>
+
+                                    <td>
+                                        <div class="purchase-actions">
+
+                                            <button
+                                                type="button"
+                                                class="action-button"
+                                                title="Ver detalle"
+                                                t-on-click="() => this.openDetail(compra)"
+                                            >
+                                                <i class="fa fa-eye"/>
+                                            </button>
+
+                                            <button
+                                                t-if="canConfirm(compra)"
+                                                type="button"
+                                                class="action-button is-confirm"
+                                                title="Confirmar compra"
+                                                t-on-click="() => this.confirmCompra(compra)"
+                                            >
+                                                <i class="fa fa-check"/>
+                                            </button>
+
+                                            <button
+                                                t-if="canReceive(compra)"
+                                                type="button"
+                                                class="action-button is-receive"
+                                                title="Recibir compra"
+                                                t-on-click="() => this.receiveCompra(compra)"
+                                            >
+                                                <i class="fa fa-download"/>
+                                            </button>
+
+                                            <button
+                                                t-if="canCancel(compra)"
+                                                type="button"
+                                                class="action-button is-cancel"
+                                                title="Cancelar compra"
+                                                t-on-click="() => this.cancelCompra(compra)"
+                                            >
+                                                <i class="fa fa-times"/>
+                                            </button>
+
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <tr
+                                    t-if="!state.comprasFiltradas.length"
+                                >
+                                    <td
+                                        colspan="7"
+                                        class="empty-table"
+                                    >
+                                        <i class="fa fa-shopping-basket"/>
+
+                                        <strong>
+                                            No se encontraron compras
+                                        </strong>
+
+                                        <span>
+                                            Registra una nueva orden de compra.
+                                        </span>
+                                    </td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+
+                </section>
+
+            </t>
+
+            <!-- MODAL PROVEEDOR -->
+            <div
+                t-if="state.mostrarModalProveedor"
+                class="idiomas-modal-backdrop"
+                t-on-click.self="closeProveedorModal"
+            >
+                <section class="idiomas-modal">
+
+                    <header class="modal-header">
+                        <div>
+                            <span class="modal-eyebrow">
+                                Proveedores
+                            </span>
+
+                            <h2>Nuevo proveedor</h2>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="modal-close"
+                            t-on-click="closeProveedorModal"
+                        >
+                            <i class="fa fa-times"/>
+                        </button>
+                    </header>
+
+                    <div class="modal-body form-grid">
+
+                        <label class="form-field full-width">
+                            <span>
+                                Nombre o razón social *
+                            </span>
+
+                            <input
+                                type="text"
+                                placeholder="Ej. Distribuidora Educativa SAC"
+                                t-model="state.proveedorForm.nombre"
+                            />
+                        </label>
+
+                        <label class="form-field">
+                            <span>RUC</span>
+
+                            <input
+                                type="text"
+                                maxlength="11"
+                                placeholder="20123456789"
+                                t-model="state.proveedorForm.ruc"
+                            />
+                        </label>
+
+                        <label class="form-field">
+                            <span>Teléfono</span>
+
+                            <input
+                                type="text"
+                                placeholder="987654321"
+                                t-model="state.proveedorForm.telefono"
+                            />
+                        </label>
+
+                        <label class="form-field full-width">
+                            <span>Correo electrónico</span>
+
+                            <input
+                                type="email"
+                                placeholder="ventas@proveedor.com"
+                                t-model="state.proveedorForm.email"
+                            />
+                        </label>
+
+                    </div>
+
+                    <footer class="modal-footer">
+                        <button
+                            type="button"
+                            class="btn-secondary"
+                            t-on-click="closeProveedorModal"
+                            t-att-disabled="state.saving"
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn-primary"
+                            t-on-click="saveProveedor"
+                            t-att-disabled="state.saving"
+                        >
+                            <i
+                                t-if="state.saving"
+                                class="fa fa-spinner fa-spin me-2"
+                            />
+
+                            Guardar proveedor
+                        </button>
+                    </footer>
+
+                </section>
+            </div>
+
+            <!-- MODAL COMPRA -->
+            <div
+                t-if="state.mostrarModalCompra"
+                class="idiomas-modal-backdrop"
+                t-on-click.self="closeCompraModal"
+            >
+                <section class="idiomas-modal modal-large">
+
+                    <header class="modal-header">
+                        <div>
+                            <span class="modal-eyebrow">
+                                Abastecimiento
+                            </span>
+
+                            <h2>Nueva compra</h2>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="modal-close"
+                            t-on-click="closeCompraModal"
+                        >
+                            <i class="fa fa-times"/>
+                        </button>
+                    </header>
+
+                    <div class="modal-body">
+
+                        <div class="form-grid">
+
+                            <label class="form-field">
+                                <span>Proveedor *</span>
+
+                                <select
+                                    t-model="state.compraForm.proveedor_id"
+                                >
+                                    <option value="">
+                                        Seleccionar proveedor
+                                    </option>
+
+                                    <option
+                                        t-foreach="state.proveedores"
+                                        t-as="proveedor"
+                                        t-key="proveedor.id"
+                                        t-att-value="proveedor.id"
+                                    >
+                                        <t
+                                            t-esc="
+                                                proveedor.nombre ||
+                                                proveedor.name
+                                            "
+                                        />
+                                    </option>
+                                </select>
+                            </label>
+
+                            <label class="form-field">
+                                <span>
+                                    Referencia del proveedor
+                                </span>
+
+                                <input
+                                    type="text"
+                                    placeholder="Ej. COT-2026-015"
+                                    t-model="state.compraForm.referencia"
+                                />
+                            </label>
+
+                        </div>
+
+                        <div class="purchase-lines-builder">
+
+                            <h3>Agregar materiales</h3>
+
+                            <div class="purchase-line-form">
+
+                                <label class="form-field product-field">
+                                    <span>Material</span>
+
+                                    <select
+                                        t-model="state.compraForm.nuevaLinea.product_id"
+                                    >
+                                        <option value="">
+                                            Seleccionar material
+                                        </option>
+
+                                        <option
+                                            t-foreach="state.materiales"
+                                            t-as="material"
+                                            t-key="
+                                                material.product_id ||
+                                                material.id
+                                            "
+                                            t-att-value="
+                                                material.product_id ||
+                                                material.id
+                                            "
+                                        >
+                                            <t
+                                                t-esc="
+                                                    material.nombre ||
+                                                    material.name ||
+                                                    material.display_name
+                                                "
+                                            />
+                                        </option>
+                                    </select>
+                                </label>
+
+                                <label class="form-field">
+                                    <span>Cantidad</span>
+
+                                    <input
+                                        type="number"
+                                        min="1"
+                                        step="1"
+                                        t-model.number="state.compraForm.nuevaLinea.cantidad"
+                                    />
+                                </label>
+
+                                <label class="form-field">
+                                    <span>Precio unitario</span>
+
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        t-model.number="state.compraForm.nuevaLinea.precio_unitario"
+                                    />
+                                </label>
+
+                                <button
+                                    type="button"
+                                    class="btn-add-line"
+                                    t-on-click="addPurchaseLine"
+                                >
+                                    <i class="fa fa-plus"/>
+                                    Agregar
+                                </button>
+
+                            </div>
+
+                            <div class="purchase-lines-table">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Material</th>
+                                            <th>Cantidad</th>
+                                            <th>Precio</th>
+                                            <th>Subtotal</th>
+                                            <th/>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+
+                                        <tr
+                                            t-foreach="state.compraForm.lineas"
+                                            t-as="linea"
+                                            t-key="linea.product_id"
+                                        >
+                                            <td>
+                                                <strong
+                                                    t-esc="linea.nombre"
+                                                />
+                                            </td>
+
+                                            <td
+                                                t-esc="linea.cantidad"
+                                            />
+
+                                            <td
+                                                t-esc="formatCurrency(
+                                                    linea.precio_unitario
+                                                )"
+                                            />
+
+                                            <td
+                                                t-esc="formatCurrency(
+                                                    linea.subtotal
+                                                )"
+                                            />
+
+                                            <td>
+                                                <button
+                                                    type="button"
+                                                    class="remove-line"
+                                                    title="Eliminar línea"
+                                                    t-on-click="() => this.removePurchaseLine(linea_index)"
+                                                >
+                                                    <i class="fa fa-trash"/>
+                                                </button>
+                                            </td>
+                                        </tr>
+
+                                        <tr
+                                            t-if="!state.compraForm.lineas.length"
+                                        >
+                                            <td
+                                                colspan="5"
+                                                class="empty-lines"
+                                            >
+                                                Aún no agregaste materiales.
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="purchase-grand-total">
+                                <span>Total de la compra</span>
+
+                                <strong
+                                    t-esc="formatCurrency(
+                                        getPurchaseTotal()
+                                    )"
+                                />
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <footer class="modal-footer">
+                        <button
+                            type="button"
+                            class="btn-secondary"
+                            t-on-click="closeCompraModal"
+                            t-att-disabled="state.saving"
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn-primary"
+                            t-on-click="saveCompra"
+                            t-att-disabled="state.saving"
+                        >
+                            <i
+                                t-if="state.saving"
+                                class="fa fa-spinner fa-spin me-2"
+                            />
+
+                            Guardar compra
+                        </button>
+                    </footer>
+
+                </section>
+            </div>
+
+            <!-- MODAL DETALLE -->
+            <div
+                t-if="
+                    state.mostrarDetalleCompra and
+                    state.compraSeleccionada
+                "
+                class="idiomas-modal-backdrop"
+                t-on-click.self="closeDetail"
+            >
+                <section class="idiomas-modal">
+
+                    <header class="modal-header">
+                        <div>
+                            <span class="modal-eyebrow">
+                                Orden de compra
+                            </span>
+
+                            <h2
+                                t-esc="
+                                    state.compraSeleccionada.name ||
+                                    state.compraSeleccionada.numero
+                                "
+                            />
+                        </div>
+
+                        <button
+                            type="button"
+                            class="modal-close"
+                            t-on-click="closeDetail"
+                        >
+                            <i class="fa fa-times"/>
+                        </button>
+                    </header>
+
+                    <div class="modal-body">
+
+                        <div class="purchase-detail-grid">
+
+                            <div>
+                                <span>Proveedor</span>
+                                <strong
+                                    t-esc="
+                                        state.compraSeleccionada.proveedor ||
+                                        state.compraSeleccionada.proveedor_nombre
+                                    "
+                                />
+                            </div>
+
+                            <div>
+                                <span>Fecha</span>
+                                <strong
+                                    t-esc="formatDate(
+                                        state.compraSeleccionada.date_order ||
+                                        state.compraSeleccionada.fecha
+                                    )"
+                                />
+                            </div>
+
+                            <div>
+                                <span>Estado</span>
+
+                                <strong
+                                    t-esc="getStateLabel(
+                                        state.compraSeleccionada
+                                    )"
+                                />
+                            </div>
+
+                            <div>
+                                <span>Total</span>
+
+                                <strong
+                                    t-esc="formatCurrency(
+                                        state.compraSeleccionada.amount_total ||
+                                        state.compraSeleccionada.total
+                                    )"
+                                />
+                            </div>
+
+                        </div>
+
+                        <div
+                            t-if="
+                                state.compraSeleccionada.lineas and
+                                state.compraSeleccionada.lineas.length
+                            "
+                            class="purchase-lines-table detail-lines"
+                        >
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Material</th>
+                                        <th>Cantidad</th>
+                                        <th>Precio</th>
+                                        <th>Subtotal</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    <tr
+                                        t-foreach="state.compraSeleccionada.lineas"
+                                        t-as="linea"
+                                        t-key="
+                                            linea.id ||
+                                            linea.product_id
+                                        "
+                                    >
+                                        <td
+                                            t-esc="
+                                                linea.producto ||
+                                                linea.nombre ||
+                                                linea.name
+                                            "
+                                        />
+
+                                        <td
+                                            t-esc="
+                                                linea.cantidad ||
+                                                linea.product_qty
+                                            "
+                                        />
+
+                                        <td
+                                            t-esc="formatCurrency(
+                                                linea.precio_unitario ||
+                                                linea.price_unit
+                                            )"
+                                        />
+
+                                        <td
+                                            t-esc="formatCurrency(
+                                                linea.subtotal
+                                            )"
+                                        />
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+
+                    <footer class="modal-footer">
+                        <button
+                            type="button"
+                            class="btn-secondary"
+                            t-on-click="closeDetail"
+                        >
+                            Cerrar
+                        </button>
+                    </footer>
+
+                </section>
+            </div>
+
+        </div>
+    </t>
+
+</templates>

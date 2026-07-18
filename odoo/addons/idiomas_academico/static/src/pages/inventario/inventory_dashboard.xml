@@ -1,0 +1,1171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="idiomas_academico.InventoryDashboard">
+        <div class="o_inventory_dashboard">
+            <header class="inventory-header">
+                <div class="inventory-header__content">
+                    <div>
+                        <h1 class="inventory-header__title">
+                            Inventario
+                        </h1>
+                        <p class="inventory-header__subtitle">
+                            Gestión de materiales y existencias
+                            del Centro de Idiomas
+                        </p>
+                    </div>
+                    <div class="inventory-header__actions">
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            t-on-click="onRefresh"
+                            t-att-disabled="state.loading"
+                        >
+                            <i class="fa fa-refresh me-1"/>
+                            Actualizar
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-primary"
+                            t-on-click="onOpenCreateMaterial"
+                            t-att-disabled="state.savingMaterial"
+                        >
+                            <i class="fa fa-plus me-1"/>
+                            Nuevo material
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <div
+                t-if="state.loading"
+                class="inventory-loading"
+            >
+                <i class="fa fa-spinner fa-spin fa-2x"/>
+
+                <span>
+                    Cargando inventario...
+                </span>
+            </div>
+
+
+            <div
+                t-elif="state.error"
+                class="inventory-error"
+            >
+                <div class="alert alert-danger">
+
+                    <div>
+                        <strong>
+                            No se pudo cargar el inventario
+                        </strong>
+
+                        <div t-esc="state.error"/>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn btn-danger btn-sm"
+                        t-on-click="onRefresh"
+                    >
+                        Reintentar
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- Contenido -->
+            <main
+                t-else=""
+                class="inventory-content"
+            >
+
+                <!-- KPI -->
+                <section class="inventory-kpis">
+
+                    <article class="inventory-kpi-card">
+
+                        <div class="inventory-kpi-card__icon">
+                            <i class="fa fa-cubes"/>
+                        </div>
+
+                        <div>
+                            <span class="inventory-kpi-card__label">
+                                Total de materiales
+                            </span>
+
+                            <strong class="inventory-kpi-card__value">
+                                <t
+                                    t-esc="
+                                        state.summary.total_materiales
+                                        || 0
+                                    "
+                                />
+                            </strong>
+                        </div>
+
+                    </article>
+
+                    <article
+                        class="
+                            inventory-kpi-card
+                            inventory-kpi-card--success
+                        "
+                    >
+
+                        <div class="inventory-kpi-card__icon">
+                            <i class="fa fa-check-circle"/>
+                        </div>
+
+                        <div>
+                            <span class="inventory-kpi-card__label">
+                                Stock normal
+                            </span>
+
+                            <strong class="inventory-kpi-card__value">
+                                <t
+                                    t-esc="
+                                        state.summary.materiales_normales
+                                        || 0
+                                    "
+                                />
+                            </strong>
+                        </div>
+
+                    </article>
+
+                    <article
+                        class="
+                            inventory-kpi-card
+                            inventory-kpi-card--warning
+                        "
+                    >
+
+                        <div class="inventory-kpi-card__icon">
+                            <i class="fa fa-exclamation-triangle"/>
+                        </div>
+
+                        <div>
+                            <span class="inventory-kpi-card__label">
+                                Stock crítico
+                            </span>
+
+                            <strong class="inventory-kpi-card__value">
+                                <t
+                                    t-esc="
+                                        state.summary.materiales_criticos
+                                        || 0
+                                    "
+                                />
+                            </strong>
+                        </div>
+
+                    </article>
+
+                    <article
+                        class="
+                            inventory-kpi-card
+                            inventory-kpi-card--danger
+                        "
+                    >
+
+                        <div class="inventory-kpi-card__icon">
+                            <i class="fa fa-times-circle"/>
+                        </div>
+
+                        <div>
+                            <span class="inventory-kpi-card__label">
+                                Sin stock
+                            </span>
+
+                            <strong class="inventory-kpi-card__value">
+                                <t
+                                    t-esc="
+                                        state.summary.materiales_sin_stock
+                                        || 0
+                                    "
+                                />
+                            </strong>
+                        </div>
+
+                    </article>
+
+                </section>
+
+                <!-- Panel de materiales -->
+                <section class="inventory-panel">
+
+                    <div class="inventory-panel__header">
+
+                        <div>
+                            <h2 class="inventory-panel__title">
+                                Materiales
+                            </h2>
+
+                            <p class="inventory-panel__subtitle">
+                                <t
+                                    t-esc="
+                                        state.filteredMaterials.length
+                                    "
+                                />
+
+                                material(es) encontrado(s)
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <!-- Filtros -->
+                    <div class="inventory-filters">
+
+                        <div class="inventory-search">
+
+                            <i class="fa fa-search"/>
+
+                            <input
+                                type="search"
+                                class="form-control"
+                                placeholder="Buscar por nombre o código..."
+                                t-att-value="state.searchTerm"
+                                t-on-input="onSearchInput"
+                            />
+
+                        </div>
+
+                        <select
+                            class="form-select"
+                            t-att-value="state.stockStatus"
+                            t-on-change="onStatusChange"
+                        >
+                            <option value="todos">
+                                Todos los estados
+                            </option>
+
+                            <option value="normal">
+                                Stock normal
+                            </option>
+
+                            <option value="critico">
+                                Stock crítico
+                            </option>
+
+                            <option value="sin_stock">
+                                Sin stock
+                            </option>
+
+                            <option value="sin_control">
+                                Sin control
+                            </option>
+                        </select>
+
+                        <select
+                            class="form-select"
+                            t-att-value="state.category"
+                            t-on-change="onCategoryChange"
+                        >
+                            <option value="todas">
+                                Todas las categorías
+                            </option>
+
+                            <option value="academico">
+                                Académico
+                            </option>
+
+                            <option value="administrativo">
+                                Administrativo
+                            </option>
+
+                            <option value="limpieza">
+                                Limpieza
+                            </option>
+
+                            <option value="tecnologia">
+                                Tecnología
+                            </option>
+
+                            <option value="promocional">
+                                Promocional
+                            </option>
+
+                            <option value="otro">
+                                Otro
+                            </option>
+                        </select>
+
+                    </div>
+
+                    <!-- Tabla -->
+                    <div
+                        t-if="state.filteredMaterials.length"
+                        class="table-responsive"
+                    >
+
+                        <table
+                            class="
+                                table
+                                inventory-table
+                                align-middle
+                            "
+                        >
+
+                            <thead>
+                                <tr>
+                                    <th>Material</th>
+                                    <th>Categoría</th>
+                                    <th>Área</th>
+                                    <th class="text-end">
+                                        Stock
+                                    </th>
+                                    <th class="text-end">
+                                        Stock mínimo
+                                    </th>
+                                    <th>Estado</th>
+                                    <th class="text-end">
+                                        Acciones
+                                    </th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr
+                                    t-foreach="
+                                        state.filteredMaterials
+                                    "
+                                    t-as="material"
+                                    t-key="material.id"
+                                >
+
+                                    <td>
+                                        <div
+                                            class="
+                                                inventory-material-cell
+                                            "
+                                        >
+                                            <div
+                                                class="
+                                                    inventory-material-icon
+                                                "
+                                            >
+                                                <i class="fa fa-cube"/>
+                                            </div>
+
+                                            <div>
+                                                <strong
+                                                    t-esc="
+                                                        material.name
+                                                    "
+                                                />
+
+                                                <small
+                                                    class="
+                                                        text-muted
+                                                        d-block
+                                                    "
+                                                    t-esc="
+                                                        material.default_code
+                                                        || 'Sin código'
+                                                    "
+                                                />
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <t
+                                            t-esc="
+                                                getCategoryLabel(
+                                                    material.categoria
+                                                )
+                                            "
+                                        />
+                                    </td>
+
+                                    <td>
+                                        <t
+                                            t-esc="
+                                                getAreaLabel(
+                                                    material.area
+                                                )
+                                            "
+                                        />
+                                    </td>
+
+                                    <td class="text-end">
+                                        <strong
+                                            t-esc="
+                                                material.stock_actual
+                                                || 0
+                                            "
+                                        />
+
+                                        <small
+                                            class="text-muted ms-1"
+                                            t-esc="
+                                                material.unidad || ''
+                                            "
+                                        />
+                                    </td>
+
+                                    <td class="text-end">
+                                        <t
+                                            t-esc="
+                                                material.stock_minimo
+                                                || 0
+                                            "
+                                        />
+                                    </td>
+
+                                    <td>
+                                        <span
+                                            t-att-class="
+                                                'inventory-status ' +
+                                                getStockStatusClass(
+                                                    material.estado_stock
+                                                )
+                                            "
+                                        >
+                                            <t
+                                                t-esc="
+                                                    getStockStatusLabel(
+                                                        material.estado_stock
+                                                    )
+                                                "
+                                            />
+                                        </span>
+                                    </td>
+
+                                    <td class="text-end">
+                                        <div class="inventory-row-actions">
+
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-outline-secondary"
+                                                title="Editar material"
+                                                t-on-click="() => this.onEditMaterial(material)"
+                                            >
+                                                <i class="fa fa-pencil"/>
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-outline-success"
+                                                title="Registrar entrada"
+                                                t-on-click="() => this.onRegisterEntry(material)"
+                                            >
+                                                <i class="fa fa-arrow-down"/>
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-outline-danger"
+                                                title="Registrar salida"
+                                                t-on-click="() => this.onRegisterExit(material)"
+                                            >
+                                                <i class="fa fa-arrow-up"/>
+                                            </button>
+
+                                        </div>
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <!-- Estado vacío -->
+                    <div
+                        t-else=""
+                        class="inventory-empty"
+                    >
+                        <i class="fa fa-inbox fa-3x"/>
+
+                        <h3>
+                            No se encontraron materiales
+                        </h3>
+
+                        <p>
+                            Modifica los filtros o registra
+                            un nuevo material.
+                        </p>
+                    </div>
+
+                </section>
+
+                <section class="inventory-panel">
+                    <div class="inventory-panel__header">
+                        <div>
+                            <h2 class="inventory-panel__title">
+                                Historial de movimientos
+                            </h2>
+                            <p class="inventory-panel__subtitle">
+                                Últimas entradas y salidas registradas
+                            </p>
+                        </div>
+                    </div>
+                    <div
+                        class="table-responsive"
+                        t-if="state.movements.length">
+                        <table
+                            class="
+                                table
+                                inventory-table
+                                inventory-movement-table
+                                align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Movimiento</th>
+                                    <th>Material</th>
+
+                                    <th class="text-end">
+                                        Cantidad
+                                    </th>
+
+                                    <th>Origen</th>
+                                    <th>Destino</th>
+                                    <th>Referencia</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr
+                                    t-foreach="state.movements"
+                                    t-as="movement"
+                                    t-key="movement.id"
+                                >
+
+                                    <td>
+                                        <span
+                                            t-att-class="
+                                                getMovementClass(
+                                                    movement.tipo
+                                                )
+                                            "
+                                        >
+                                            <i
+                                                t-att-class="
+                                                    'fa '
+                                                    + getMovementIcon(
+                                                        movement.tipo
+                                                    )
+                                                    + ' me-1'
+                                                "
+                                            />
+
+                                            <t
+                                                t-esc="
+                                                    getMovementLabel(
+                                                        movement.tipo
+                                                    )
+                                                "
+                                            />
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <strong
+                                            t-esc="
+                                                movement.producto
+                                                || 'Material'
+                                            "
+                                        />
+
+                                        <small
+                                            class="text-muted d-block"
+                                            t-if="movement.transferencia"
+                                            t-esc="movement.transferencia"
+                                        />
+                                    </td>
+
+                                    <td class="text-end">
+
+                                        <strong>
+                                            <t
+                                                t-esc="
+                                                    formatMovementQuantity(
+                                                        movement
+                                                    )
+                                                "
+                                            />
+
+                                            <t
+                                                t-if="movement.unidad"
+                                            >
+                                                <t
+                                                    t-esc="
+                                                        movement.unidad
+                                                    "
+                                                />
+                                            </t>
+                                        </strong>
+
+                                    </td>
+
+                                    <td>
+                                        <span
+                                            t-esc="
+                                                movement.origen || '—'
+                                            "
+                                        />
+                                    </td>
+
+                                    <td>
+                                        <span
+                                            t-esc="
+                                                movement.destino || '—'
+                                            "
+                                        />
+                                    </td>
+
+                                    <td>
+                                        <span
+                                            t-esc="
+                                                movement.referencia || '—'
+                                            "
+                                        />
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div
+                        class="inventory-empty"
+                        t-else=""
+                    >
+                        <i class="fa fa-exchange fa-3x"/>
+
+                        <h3>
+                            Todavía no hay movimientos
+                        </h3>
+
+                        <p>
+                            Las entradas y salidas aparecerán aquí
+                            después de ser validadas.
+                        </p>
+                    </div>
+
+                </section>
+
+            </main>
+            <!-- Formulario de creación de material -->
+            <div
+                t-if="state.showMaterialForm"
+                class="inventory-modal-backdrop"
+                t-on-click.self="onCloseMaterialForm"
+            >
+                <section class="inventory-modal">
+
+                    <header class="inventory-modal__header">
+                        <div>
+                            <h2 class="inventory-modal__title">
+                                Nuevo material
+                            </h2>
+
+                            <p class="inventory-modal__subtitle">
+                                Registra un material controlado
+                                por el inventario.
+                            </p>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-light"
+                            t-on-click="onCloseMaterialForm"
+                            t-att-disabled="state.savingMaterial"
+                            title="Cerrar"
+                        >
+                            <i class="fa fa-times"/>
+                        </button>
+                    </header>
+
+                    <form
+                        class="inventory-modal__form"
+                        t-on-submit.prevent="onSaveMaterial"
+                    >
+
+                        <div
+                            t-if="state.materialFormError"
+                            class="alert alert-danger"
+                            role="alert"
+                        >
+                            <i
+                                class="
+                                    fa
+                                    fa-exclamation-circle
+                                    me-2
+                                "
+                            />
+
+                            <t t-esc="state.materialFormError"/>
+                        </div>
+
+                        <div class="inventory-form-grid">
+
+                            <!-- Nombre -->
+                            <div
+                                class="
+                                    inventory-form-field
+                                    inventory-form-field--full
+                                "
+                            >
+                                <label
+                                    for="inventory_material_name"
+                                    class="form-label"
+                                >
+                                    Nombre del material
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                <input
+                                    id="inventory_material_name"
+                                    type="text"
+                                    class="form-control"
+                                    placeholder="Ej. Libro de Inglés Intermedio"
+                                    t-model="state.materialForm.name"
+                                    t-att-disabled="state.savingMaterial"
+                                    autocomplete="off"
+                                    required="required"
+                                />
+                            </div>
+
+                            <!-- Categoría -->
+                            <div class="inventory-form-field">
+                                <label
+                                    for="inventory_material_category"
+                                    class="form-label"
+                                >
+                                    Categoría
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                <select
+                                    id="inventory_material_category"
+                                    class="form-select"
+                                    t-model="
+                                        state.materialForm
+                                            .categoria_material_idiomas
+                                    "
+                                    t-att-disabled="state.savingMaterial"
+                                    required="required"
+                                >
+                                    <option value="academico">
+                                        Material académico
+                                    </option>
+
+                                    <option value="administrativo">
+                                        Material administrativo
+                                    </option>
+
+                                    <option value="tecnologico">
+                                        Equipo tecnológico
+                                    </option>
+
+                                    <option value="publicitario">
+                                        Material publicitario
+                                    </option>
+
+                                    <option value="limpieza">
+                                        Material de limpieza
+                                    </option>
+
+                                    <option value="otro">
+                                        Otro
+                                    </option>
+                                </select>
+                            </div>
+
+                            <!-- Área responsable -->
+                            <div class="inventory-form-field">
+                                <label
+                                    for="inventory_material_area"
+                                    class="form-label"
+                                >
+                                    Área responsable
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                <select
+                                    id="inventory_material_area"
+                                    class="form-select"
+                                    t-model="
+                                        state.materialForm
+                                            .area_responsable_idiomas
+                                    "
+                                    t-att-disabled="state.savingMaterial"
+                                    required="required"
+                                >
+                                    <option value="academica">
+                                        Área académica
+                                    </option>
+
+                                    <option value="administracion">
+                                        Administración
+                                    </option>
+
+                                    <option value="marketing">
+                                        Marketing
+                                    </option>
+
+                                    <option value="tecnologia">
+                                        Tecnología
+                                    </option>
+
+                                    <option value="servicios">
+                                        Servicios generales
+                                    </option>
+                                </select>
+                            </div>
+
+                            <!-- Stock mínimo -->
+                            <div class="inventory-form-field">
+                                <label
+                                    for="inventory_material_minimum"
+                                    class="form-label"
+                                >
+                                    Stock mínimo
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                <input
+                                    id="inventory_material_minimum"
+                                    type="number"
+                                    class="form-control"
+                                    min="0"
+                                    step="0.01"
+                                    t-model="
+                                        state.materialForm
+                                            .stock_minimo_idiomas
+                                    "
+                                    t-att-disabled="state.savingMaterial"
+                                    required="required"
+                                />
+
+                                <small class="form-text text-muted">
+                                    Se utilizará para detectar
+                                    stock crítico.
+                                </small>
+                            </div>
+
+                            <!-- Unidad -->
+                            <div class="inventory-form-field">
+                                <label
+                                    for="inventory_material_uom"
+                                    class="form-label"
+                                >
+                                    Unidad de medida
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                <select
+                                    id="inventory_material_uom"
+                                    class="form-select"
+                                    t-model="
+                                        state.materialForm.uom_id
+                                    "
+                                    t-att-disabled="state.savingMaterial"
+                                    required="required"
+                                >
+                                    <option value="1">
+                                        Unidades
+                                    </option>
+
+                                    <option value="2">
+                                        Paquete de 6
+                                    </option>
+
+                                    <option value="4">
+                                        Horas
+                                    </option>
+
+                                    <option value="5">
+                                        Días
+                                    </option>
+
+                                    <option value="6">
+                                        Minutos
+                                    </option>
+
+                                    <option value="7">
+                                        mm
+                                    </option>
+
+                                    <option value="9">
+                                        m
+                                    </option>
+
+                                    <option value="11">
+                                        m²
+                                    </option>
+
+                                    <option value="12">
+                                        ml
+                                    </option>
+
+                                    <option value="13">
+                                        L
+                                    </option>
+
+                                    <option value="15">
+                                        g
+                                    </option>
+
+                                    <option value="16">
+                                        kg
+                                    </option>
+
+                                    <option value="17">
+                                        Tonelada
+                                    </option>
+
+                                    <option value="30">
+                                        KWH
+                                    </option>
+                                </select>
+                            </div>
+
+                            <!-- Control de inventario -->
+                            <div
+                                class="
+                                    inventory-form-field
+                                    inventory-form-field--full
+                                "
+                            >
+                                <div class="form-check form-switch">
+                                    <input
+                                        id="inventory_material_control"
+                                        type="checkbox"
+                                        class="form-check-input"
+                                        t-model="
+                                            state.materialForm
+                                                .control_inventario_idiomas
+                                        "
+                                        t-att-disabled="state.savingMaterial"
+                                    />
+
+                                    <label
+                                        for="inventory_material_control"
+                                        class="form-check-label"
+                                    >
+                                        Controlar existencias
+                                        de este material
+                                    </label>
+                                </div>
+
+                                <small class="form-text text-muted">
+                                    Si está activo, el material tendrá
+                                    estados normal, crítico o sin stock.
+                                </small>
+                            </div>
+
+                        </div>
+
+                        <footer class="inventory-modal__footer">
+
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary"
+                                t-on-click="onCloseMaterialForm"
+                                t-att-disabled="state.savingMaterial"
+                            >
+                                Cancelar
+                            </button>
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary"
+                                t-att-disabled="state.savingMaterial"
+                            >
+                                <t t-if="state.savingMaterial">
+                                    <i class="fa fa-spinner fa-spin me-1"/>
+                                    Guardando...
+                                </t>
+
+                                <t t-else="">
+                                    <i class="fa fa-save me-1"/>
+                                    Crear material
+                                </t>
+                            </button>
+
+                        </footer>
+
+                    </form>
+
+                </section>
+            </div>
+        <div
+            t-if="state.showMovementForm"
+            class="inventory-modal-backdrop"
+            t-on-click.self="onCloseMovementForm"
+        >
+            <section class="inventory-modal inventory-modal--small">
+
+                <header class="inventory-modal__header">
+                    <div>
+                        <h2 class="inventory-modal__title">
+                            <t
+                                t-if="
+                                    state.movementForm.type
+                                    === 'entrada'
+                                "
+                            >
+                                Registrar entrada
+                            </t>
+
+                            <t t-else="">
+                                Registrar salida
+                            </t>
+                        </h2>
+
+                        <p class="inventory-modal__subtitle">
+                            <t
+                                t-esc="
+                                    state.movementForm.materialName
+                                "
+                            />
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-light"
+                        title="Cerrar"
+                        t-on-click="onCloseMovementForm"
+                        t-att-disabled="state.savingMovement"
+                    >
+                        <i class="fa fa-times"/>
+                    </button>
+                </header>
+
+                <form
+                    class="inventory-modal__form"
+                    t-on-submit.prevent="onSaveMovement"
+                >
+                    <div
+                        t-if="state.movementFormError"
+                        class="alert alert-danger"
+                        role="alert"
+                    >
+                        <i class="fa fa-exclamation-circle me-2"/>
+                        <t t-esc="state.movementFormError"/>
+                    </div>
+
+                    <div class="inventory-stock-information">
+                        <span>Stock disponible</span>
+
+                        <strong>
+                            <t
+                                t-esc="
+                                    state.movementForm.currentStock
+                                "
+                            />
+                        </strong>
+                    </div>
+
+                    <div class="inventory-form-field">
+                        <label
+                            for="inventory_movement_quantity"
+                            class="form-label"
+                        >
+                            Cantidad
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <input
+                            id="inventory_movement_quantity"
+                            type="number"
+                            class="form-control"
+                            min="0.01"
+                            step="0.01"
+                            t-model="
+                                state.movementForm.quantity
+                            "
+                            t-att-disabled="state.savingMovement"
+                            required="required"
+                        />
+                    </div>
+
+                    <div class="inventory-form-field mt-3">
+                        <label
+                            for="inventory_movement_reference"
+                            class="form-label"
+                        >
+                            Referencia o motivo
+                        </label>
+
+                        <textarea
+                            id="inventory_movement_reference"
+                            class="form-control"
+                            rows="3"
+                            placeholder="Ej. Compra de materiales o entrega al área académica"
+                            t-model="
+                                state.movementForm.reference
+                            "
+                            t-att-disabled="state.savingMovement"
+                        />
+                    </div>
+
+                    <footer class="inventory-modal__footer">
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            t-on-click="onCloseMovementForm"
+                            t-att-disabled="state.savingMovement"
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="submit"
+                            t-att-class="
+                                state.movementForm.type === 'entrada'
+                                    ? 'btn btn-success'
+                                    : 'btn btn-danger'
+                            "
+                            t-att-disabled="state.savingMovement"
+                        >
+                            <t t-if="state.savingMovement">
+                                <i class="fa fa-spinner fa-spin me-1"/>
+                                Procesando...
+                            </t>
+
+                            <t t-else="">
+                                <i
+                                    t-att-class="
+                                        state.movementForm.type
+                                        === 'entrada'
+                                            ? 'fa fa-arrow-down me-1'
+                                            : 'fa fa-arrow-up me-1'
+                                    "
+                                />
+
+                                <t
+                                    t-if="
+                                        state.movementForm.type
+                                        === 'entrada'
+                                    "
+                                >
+                                    Confirmar entrada
+                                </t>
+
+                                <t t-else="">
+                                    Confirmar salida
+                                </t>
+                            </t>
+                        </button>
+                    </footer>
+                </form>
+            </section>
+        </div>
+        </div>
+
+    </t>
+
+</templates>

@@ -1,0 +1,1341 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<templates xml:space="preserve">
+
+    <t t-name="idiomas_academico.MatriculasPage">
+
+        <section class="ia-enrollment-page">
+
+            <div class="ia-module-header">
+
+                <div>
+                    <span class="ia-eyebrow">
+                        PROCESO ACADÉMICO
+                    </span>
+
+                    <h2>Matrículas</h2>
+
+                    <p>
+                        Gestiona la inscripción, los pagos y
+                        la confirmación académica de estudiantes.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    class="ia-button ia-button--primary"
+                    t-on-click="openCreateForm"
+                >
+                    ＋ Nueva matrícula
+                </button>
+
+            </div>
+
+            <div class="ia-course-stats">
+
+                <article class="ia-mini-stat">
+                    <span>Total matrículas</span>
+                    <strong t-esc="totalMatriculas"/>
+                </article>
+
+                <article class="ia-mini-stat">
+                    <span>Pendientes de pago</span>
+                    <strong t-esc="pendientesCount"/>
+                </article>
+
+                <article class="ia-mini-stat">
+                    <span>Confirmadas</span>
+                    <strong t-esc="confirmadasCount"/>
+                </article>
+
+                <article class="ia-mini-stat">
+                    <span>Canceladas</span>
+                    <strong t-esc="canceladasCount"/>
+                </article>
+
+            </div>
+
+            <div class="ia-toolbar">
+
+                <div class="ia-search-box">
+
+                    <span>⌕</span>
+
+                    <input
+                        type="search"
+                        placeholder="Buscar por código, estudiante, curso o estado..."
+                        t-model="state.searchTerm"
+                    />
+
+                </div>
+
+                <select
+                    class="ia-filter-select"
+                    t-model="state.estadoFilter"
+                >
+                    <option value="todos">
+                        Todos los estados
+                    </option>
+
+                    <option value="pendiente_pago">
+                        Pendientes de pago
+                    </option>
+
+                    <option value="confirmada">
+                        Confirmadas
+                    </option>
+
+                    <option value="cancelada">
+                        Canceladas
+                    </option>
+
+                    <option value="finalizada">
+                        Finalizadas
+                    </option>
+                </select>
+
+                <button
+                    type="button"
+                    class="ia-button ia-button--secondary"
+                    t-on-click="refreshData"
+                >
+                    ↻ Actualizar
+                </button>
+
+            </div>
+
+            <div
+                class="ia-loading-state"
+                t-if="state.loading"
+            >
+                <div class="ia-spinner"/>
+                <span>Cargando matrículas...</span>
+            </div>
+
+            <div
+                class="ia-table-card"
+                t-elif="filteredMatriculas.length"
+            >
+
+                <div class="ia-table-wrapper">
+
+                    <table class="ia-data-table">
+
+                        <thead>
+                            <tr>
+                                <th>Matrícula</th>
+                                <th>Estudiante</th>
+                                <th>Curso</th>
+                                <th>Fecha</th>
+                                <th>Estado financiero</th>
+                                <th>Pagado / Saldo</th>
+                                <th>Estado académico</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr
+                                t-foreach="filteredMatriculas"
+                                t-as="matricula"
+                                t-key="matricula.id"
+                            >
+
+                                <td>
+                                    <div class="ia-course-name">
+
+                                        <strong
+                                            t-esc="matricula.codigo"
+                                        />
+
+                                        <small
+                                            t-if="
+                                                matricula.advertencia_idioma
+                                            "
+                                            class="ia-warning-text"
+                                        >
+                                            ⚠ Diferencia de idioma
+                                        </small>
+
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <strong
+                                        t-esc="
+                                            getMany2OneName(
+                                                matricula.estudiante_id
+                                            )
+                                        "
+                                    />
+                                </td>
+
+                                <td>
+                                    <strong
+                                        t-esc="
+                                            getMany2OneName(
+                                                matricula.curso_id
+                                            )
+                                        "
+                                    />
+                                </td>
+
+                                <td>
+                                    <span
+                                        t-esc="
+                                            matricula.fecha_matricula
+                                        "
+                                    />
+                                </td>
+
+                                <td>
+                                    <div class="ia-course-name">
+
+                                        <strong
+                                            t-esc="
+                                                getSelectionLabel(
+                                                    'estado_pago',
+                                                    matricula.estado_pago
+                                                )
+                                            "
+                                        />
+
+                                        <small>
+                                            Total:
+                                            <t
+                                                t-esc="
+                                                    formatAmount(
+                                                        matricula.precio
+                                                    )
+                                                "
+                                            />
+                                        </small>
+
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="ia-course-name">
+
+                                        <strong>
+                                            Pagado:
+                                            <t
+                                                t-esc="
+                                                    formatAmount(
+                                                        matricula.total_pagado
+                                                    )
+                                                "
+                                            />
+                                        </strong>
+
+                                        <small>
+                                            Saldo:
+                                            <t
+                                                t-esc="
+                                                    formatAmount(
+                                                        matricula.saldo_pendiente
+                                                    )
+                                                "
+                                            />
+                                        </small>
+
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span
+                                        t-att-class="
+                                            getStatusClass(
+                                                matricula.estado
+                                            )
+                                        "
+                                    >
+                                        <t
+                                            t-esc="
+                                                getSelectionLabel(
+                                                    'estado',
+                                                    matricula.estado
+                                                )
+                                            "
+                                        />
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="ia-row-actions">
+
+                                        <button
+                                            type="button"
+                                            class="
+                                                ia-action-link
+                                                ia-action-link--success
+                                            "
+                                            t-on-click="
+                                                () =>
+                                                    this.openPaymentModal(
+                                                        matricula
+                                                    )
+                                            "
+                                        >
+                                            Pagos
+                                        </button>
+
+                                        <button
+                                            t-if="
+                                                matricula.estado
+                                                    === 'borrador'
+                                                ||
+                                                matricula.estado
+                                                    === 'pendiente_pago'
+                                                ||
+                                                matricula.estado
+                                                    === 'confirmada'
+                                            "
+                                            type="button"
+                                            class="
+                                                ia-action-link
+                                                ia-action-link--danger
+                                            "
+                                            t-att-disabled="
+                                                state.processingId
+                                                    === matricula.id
+                                            "
+                                            t-on-click="
+                                                () =>
+                                                    this.cancelMatricula(
+                                                        matricula
+                                                    )
+                                            "
+                                        >
+                                            Cancelar
+                                        </button>
+
+                                        <button
+                                            t-if="
+                                                matricula.estado
+                                                    === 'cancelada'
+                                            "
+                                            type="button"
+                                            class="ia-action-link"
+                                            t-att-disabled="
+                                                state.processingId
+                                                    === matricula.id
+                                            "
+                                            t-on-click="
+                                                () =>
+                                                    this.reactivateMatricula(
+                                                        matricula
+                                                    )
+                                            "
+                                        >
+                                            Reactivar
+                                        </button>
+
+                                        <button
+                                            t-if="
+                                                matricula.estado
+                                                    === 'confirmada'
+                                            "
+                                            type="button"
+                                            class="ia-action-link"
+                                            t-att-disabled="
+                                                state.processingId
+                                                    === matricula.id
+                                            "
+                                            t-on-click="
+                                                () =>
+                                                    this.finishMatricula(
+                                                        matricula
+                                                    )
+                                            "
+                                        >
+                                            Finalizar
+                                        </button>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            <div
+                class="ia-empty-state"
+                t-else=""
+            >
+
+                <div class="ia-empty-state__icon">
+                    📝
+                </div>
+
+                <h2>No hay matrículas registradas</h2>
+
+                <p>
+                    Selecciona un estudiante convertido
+                    y un curso con cupos disponibles.
+                </p>
+
+                <button
+                    type="button"
+                    class="ia-button ia-button--primary"
+                    t-on-click="openCreateForm"
+                >
+                    Crear primera matrícula
+                </button>
+
+            </div>
+
+            <!-- MODAL DE NUEVA MATRÍCULA -->
+
+            <div
+                class="ia-modal-backdrop"
+                t-if="state.showForm"
+                t-on-click.self="closeForm"
+            >
+
+                <div class="ia-modal ia-modal--large">
+
+                    <header class="ia-modal__header">
+
+                        <div>
+                            <span class="ia-eyebrow">
+                                MATRÍCULAS
+                            </span>
+
+                            <h3>Nueva matrícula</h3>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="ia-modal__close"
+                            t-on-click="closeForm"
+                        >
+                            ×
+                        </button>
+
+                    </header>
+
+                    <div class="ia-modal__body">
+
+                        <p class="ia-form-help">
+                            La matrícula se creará pendiente
+                            de pago y no ocupará un cupo hasta
+                            completar el saldo.
+                        </p>
+
+                        <div class="ia-form-grid">
+
+                            <label
+                                class="
+                                    ia-form-field
+                                    ia-form-field--wide
+                                "
+                            >
+                                <span>Estudiante *</span>
+
+                                <select
+                                    t-att-value="
+                                        state.form.estudiante_id
+                                    "
+                                    t-on-change="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'estudiante_id',
+                                                event
+                                            )
+                                    "
+                                >
+                                    <option value="">
+                                        Selecciona un estudiante
+                                    </option>
+
+                                    <option
+                                        t-foreach="state.estudiantes"
+                                        t-as="student"
+                                        t-key="student.id"
+                                        t-att-value="student.id"
+                                    >
+                                        <t
+                                            t-esc="
+                                                student.codigo_estudiante
+                                            "
+                                        />
+
+                                        —
+
+                                        <t t-esc="student.name"/>
+                                    </option>
+
+                                </select>
+
+                            </label>
+
+                            <div
+                                class="
+                                    ia-selection-card
+                                    ia-form-field--wide
+                                "
+                                t-if="selectedStudent"
+                            >
+
+                                <div>
+                                    <span>
+                                        Estudiante seleccionado
+                                    </span>
+
+                                    <strong
+                                        t-esc="
+                                            selectedStudent.name
+                                        "
+                                    />
+                                </div>
+
+                                <div>
+                                    <span>Código</span>
+
+                                    <strong
+                                        t-esc="
+                                            selectedStudent.codigo_estudiante
+                                        "
+                                    />
+                                </div>
+
+                                <div>
+                                    <span>Idioma principal</span>
+
+                                    <strong
+                                        t-esc="
+                                            getSelectionLabel(
+                                                'idioma',
+                                                selectedStudent.idioma_principal
+                                            )
+                                        "
+                                    />
+                                </div>
+
+                            </div>
+
+                            <label
+                                class="
+                                    ia-form-field
+                                    ia-form-field--wide
+                                "
+                            >
+                                <span>Curso disponible *</span>
+
+                                <select
+                                    t-att-value="
+                                        state.form.curso_id
+                                    "
+                                    t-on-change="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'curso_id',
+                                                event
+                                            )
+                                    "
+                                >
+                                    <option value="">
+                                        Selecciona un curso
+                                    </option>
+
+                                    <option
+                                        t-foreach="state.cursos"
+                                        t-as="course"
+                                        t-key="course.id"
+                                        t-att-value="course.id"
+                                    >
+                                        <t t-esc="course.codigo"/>
+
+                                        —
+
+                                        <t t-esc="course.nombre"/>
+
+                                        —
+
+                                        <t
+                                            t-esc="
+                                                course.cupos_disponibles
+                                            "
+                                        />
+
+                                        cupos
+                                    </option>
+
+                                </select>
+
+                            </label>
+
+                            <div
+                                class="
+                                    ia-course-preview
+                                    ia-form-field--full
+                                "
+                                t-if="selectedCourse"
+                            >
+
+                                <div class="ia-course-preview__header">
+
+                                    <div>
+                                        <span>
+                                            Curso seleccionado
+                                        </span>
+
+                                        <h4
+                                            t-esc="
+                                                selectedCourse.nombre
+                                            "
+                                        />
+                                    </div>
+
+                                    <strong
+                                        class="
+                                            ia-course-preview__price
+                                        "
+                                        t-esc="
+                                            formatAmount(
+                                                selectedCourse.precio
+                                            )
+                                        "
+                                    />
+
+                                </div>
+
+                                <div class="ia-course-preview__grid">
+
+                                    <div>
+                                        <span>Idioma y nivel</span>
+
+                                        <strong>
+                                            <t
+                                                t-esc="
+                                                    getSelectionLabel(
+                                                        'idioma',
+                                                        selectedCourse.idioma
+                                                    )
+                                                "
+                                            />
+
+                                            ·
+
+                                            <t
+                                                t-esc="
+                                                    getSelectionLabel(
+                                                        'nivel',
+                                                        selectedCourse.nivel
+                                                    )
+                                                "
+                                            />
+                                        </strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Modalidad</span>
+
+                                        <strong
+                                            t-esc="
+                                                getSelectionLabel(
+                                                    'modalidad',
+                                                    selectedCourse.modalidad
+                                                )
+                                            "
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Horario</span>
+
+                                        <strong
+                                            t-esc="
+                                                getSelectionLabel(
+                                                    'horario',
+                                                    selectedCourse.horario
+                                                )
+                                            "
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Periodo</span>
+
+                                        <strong>
+                                            <t
+                                                t-esc="
+                                                    selectedCourse.fecha_inicio
+                                                "
+                                            />
+
+                                            —
+
+                                            <t
+                                                t-esc="
+                                                    selectedCourse.fecha_fin
+                                                "
+                                            />
+                                        </strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Capacidad</span>
+
+                                        <strong
+                                            t-esc="
+                                                selectedCourse.capacidad_maxima
+                                            "
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>
+                                            Cupos disponibles
+                                        </span>
+
+                                        <strong
+                                            class="ia-cups-available"
+                                            t-esc="
+                                                selectedCourse.cupos_disponibles
+                                            "
+                                        />
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div
+                                class="
+                                    ia-business-warning
+                                    ia-form-field--full
+                                "
+                                t-if="academicWarning"
+                            >
+                                <span>⚠</span>
+
+                                <div>
+                                    <strong>
+                                        Verificación académica
+                                    </strong>
+
+                                    <p t-esc="academicWarning"/>
+                                </div>
+                            </div>
+
+                            <label
+                                class="
+                                    ia-form-field
+                                    ia-form-field--full
+                                "
+                            >
+                                <span>Observaciones</span>
+
+                                <textarea
+                                    rows="3"
+                                    placeholder="Comentarios relacionados con la matrícula"
+                                    t-att-value="
+                                        state.form.observaciones
+                                    "
+                                    t-on-input="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'observaciones',
+                                                event
+                                            )
+                                    "
+                                />
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                    <footer class="ia-modal__footer">
+
+                        <button
+                            type="button"
+                            class="
+                                ia-button
+                                ia-button--secondary
+                            "
+                            t-on-click="closeForm"
+                            t-att-disabled="state.saving"
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="button"
+                            class="
+                                ia-button
+                                ia-button--primary
+                            "
+                            t-on-click="saveMatricula"
+                            t-att-disabled="state.saving"
+                        >
+                            <t t-if="state.saving">
+                                Registrando...
+                            </t>
+
+                            <t t-else="">
+                                Crear matrícula pendiente de pago
+                            </t>
+                        </button>
+
+                    </footer>
+
+                </div>
+
+            </div>
+
+            <!-- MODAL DE PAGOS -->
+
+            <div
+                class="ia-modal-backdrop"
+                t-if="state.showPaymentModal"
+                t-on-click.self="closePaymentModal"
+            >
+
+                <div class="ia-modal ia-modal--large">
+
+                    <header class="ia-modal__header">
+
+                        <div>
+                            <span class="ia-eyebrow">
+                                CONTROL FINANCIERO
+                            </span>
+
+                            <h3>
+                                Pagos de
+
+                                <t
+                                    t-if="
+                                        selectedPaymentMatricula
+                                    "
+                                    t-esc="
+                                        selectedPaymentMatricula.codigo
+                                    "
+                                />
+                            </h3>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="ia-modal__close"
+                            t-on-click="closePaymentModal"
+                        >
+                            ×
+                        </button>
+
+                    </header>
+
+                    <div class="ia-modal__body">
+
+                        <div
+                            class="ia-selection-card"
+                            t-if="selectedPaymentMatricula"
+                        >
+
+                            <div>
+                                <span>Estudiante</span>
+
+                                <strong
+                                    t-esc="
+                                        getMany2OneName(
+                                            selectedPaymentMatricula.estudiante_id
+                                        )
+                                    "
+                                />
+                            </div>
+
+                            <div>
+                                <span>Curso</span>
+
+                                <strong
+                                    t-esc="
+                                        getMany2OneName(
+                                            selectedPaymentMatricula.curso_id
+                                        )
+                                    "
+                                />
+                            </div>
+
+                            <div>
+                                <span>Total</span>
+
+                                <strong
+                                    t-esc="
+                                        formatAmount(
+                                            selectedPaymentMatricula.precio
+                                        )
+                                    "
+                                />
+                            </div>
+
+                            <div>
+                                <span>Pagado</span>
+
+                                <strong
+                                    t-esc="
+                                        formatAmount(
+                                            selectedPaymentMatricula.total_pagado
+                                        )
+                                    "
+                                />
+                            </div>
+
+                            <div>
+                                <span>Saldo pendiente</span>
+
+                                <strong
+                                    t-esc="
+                                        formatAmount(
+                                            selectedPaymentMatricula.saldo_pendiente
+                                        )
+                                    "
+                                />
+                            </div>
+
+                            <div>
+                                <span>Estado financiero</span>
+
+                                <strong
+                                    t-esc="
+                                        getSelectionLabel(
+                                            'estado_pago',
+                                            selectedPaymentMatricula.estado_pago
+                                        )
+                                    "
+                                />
+                            </div>
+
+                        </div>
+
+                        <div
+                            class="ia-course-preview"
+                            t-if="canRegisterPayment"
+                        >
+
+                            <div class="ia-course-preview__header">
+
+                                <div>
+                                    <span>Nuevo movimiento</span>
+                                    <h4>Registrar pago</h4>
+                                </div>
+
+                            </div>
+
+                            <div class="ia-form-grid">
+
+                                <label class="ia-form-field">
+                                    <span>Monto *</span>
+
+                                    <input
+                                        type="number"
+                                        min="0.01"
+                                        step="0.01"
+                                        t-att-value="
+                                            state.paymentForm.monto
+                                        "
+                                        t-on-input="
+                                            (event) =>
+                                                this.updatePaymentField(
+                                                    'monto',
+                                                    event
+                                                )
+                                        "
+                                    />
+                                </label>
+
+                                <label class="ia-form-field">
+                                    <span>Fecha de pago *</span>
+
+                                    <input
+                                        type="date"
+                                        t-att-value="
+                                            state.paymentForm.fecha_pago
+                                        "
+                                        t-on-change="
+                                            (event) =>
+                                                this.updatePaymentField(
+                                                    'fecha_pago',
+                                                    event
+                                                )
+                                        "
+                                    />
+                                </label>
+
+                                <label class="ia-form-field">
+                                    <span>Método de pago *</span>
+
+                                    <select
+                                        t-att-value="
+                                            state.paymentForm.metodo_pago
+                                        "
+                                        t-on-change="
+                                            (event) =>
+                                                this.updatePaymentField(
+                                                    'metodo_pago',
+                                                    event
+                                                )
+                                        "
+                                    >
+                                        <option value="efectivo">
+                                            Efectivo
+                                        </option>
+
+                                        <option value="transferencia">
+                                            Transferencia bancaria
+                                        </option>
+
+                                        <option value="tarjeta">
+                                            Tarjeta
+                                        </option>
+
+                                        <option value="yape_plin">
+                                            Yape / Plin
+                                        </option>
+                                    </select>
+                                </label>
+
+                                <label class="ia-form-field">
+                                    <span>Número de operación</span>
+
+                                    <input
+                                        type="text"
+                                        placeholder="Obligatorio excepto en efectivo"
+                                        t-att-disabled="
+                                            state.paymentForm.metodo_pago
+                                                === 'efectivo'
+                                        "
+                                        t-att-value="
+                                            state.paymentForm.referencia
+                                        "
+                                        t-on-input="
+                                            (event) =>
+                                                this.updatePaymentField(
+                                                    'referencia',
+                                                    event
+                                                )
+                                        "
+                                    />
+                                </label>
+
+                                <label
+                                    class="
+                                        ia-form-field
+                                        ia-form-field--full
+                                    "
+                                >
+                                    <span>Observaciones</span>
+
+                                    <textarea
+                                        rows="2"
+                                        placeholder="Detalle opcional del pago"
+                                        t-att-value="
+                                            state.paymentForm.observaciones
+                                        "
+                                        t-on-input="
+                                            (event) =>
+                                                this.updatePaymentField(
+                                                    'observaciones',
+                                                    event
+                                                )
+                                        "
+                                    />
+                                </label>
+
+                                <div
+                                    class="
+                                        ia-form-field
+                                        ia-form-field--full
+                                    "
+                                >
+                                    <button
+                                        type="button"
+                                        class="
+                                            ia-button
+                                            ia-button--primary
+                                        "
+                                        t-on-click="savePayment"
+                                        t-att-disabled="
+                                            state.paymentSaving
+                                        "
+                                    >
+                                        <t
+                                            t-if="
+                                                state.paymentSaving
+                                            "
+                                        >
+                                            Registrando...
+                                        </t>
+
+                                        <t t-else="">
+                                            Registrar pago en borrador
+                                        </t>
+                                    </button>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div
+                            class="ia-business-warning"
+                            t-else=""
+                        >
+                            <span>✓</span>
+
+                            <div>
+                                <strong>
+                                    Sin pagos pendientes
+                                </strong>
+
+                                <p>
+                                    Esta matrícula está pagada,
+                                    cancelada, finalizada o no admite
+                                    nuevos pagos.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="ia-page-header">
+
+                            <div>
+                                <span class="ia-eyebrow">
+                                    MOVIMIENTOS
+                                </span>
+
+                                <h3>Historial de pagos</h3>
+
+                                <p>
+                                    Los pagos en borrador no modifican
+                                    el saldo hasta ser procesados.
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div
+                            class="ia-table-card"
+                            t-if="
+                                selectedMatriculaPayments.length
+                            "
+                        >
+
+                            <div class="ia-table-wrapper">
+
+                                <table class="ia-data-table">
+
+                                    <thead>
+                                        <tr>
+                                            <th>Código</th>
+                                            <th>Fecha</th>
+                                            <th>Método</th>
+                                            <th>Referencia</th>
+                                            <th>Monto</th>
+                                            <th>Estado</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+
+                                        <tr
+                                            t-foreach="
+                                                selectedMatriculaPayments
+                                            "
+                                            t-as="pago"
+                                            t-key="pago.id"
+                                        >
+
+                                            <td>
+                                                <strong
+                                                    t-esc="
+                                                        pago.codigo
+                                                    "
+                                                />
+                                            </td>
+
+                                            <td>
+                                                <t
+                                                    t-esc="
+                                                        pago.fecha_pago
+                                                    "
+                                                />
+                                            </td>
+
+                                            <td>
+                                                <t
+                                                    t-esc="
+                                                        getSelectionLabel(
+                                                            'metodo_pago',
+                                                            pago.metodo_pago
+                                                        )
+                                                    "
+                                                />
+                                            </td>
+
+                                            <td>
+                                                <t
+                                                    t-esc="
+                                                        pago.referencia
+                                                        || '—'
+                                                    "
+                                                />
+                                            </td>
+
+                                            <td>
+                                                <strong
+                                                    t-esc="
+                                                        formatAmount(
+                                                            pago.monto
+                                                        )
+                                                    "
+                                                />
+                                            </td>
+
+                                            <td>
+                                                <span
+                                                    t-att-class="
+                                                        getStatusClass(
+                                                            pago.estado
+                                                        )
+                                                    "
+                                                >
+                                                    <t
+                                                        t-esc="
+                                                            getSelectionLabel(
+                                                                'estado_pago_registro',
+                                                                pago.estado
+                                                            )
+                                                        "
+                                                    />
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <div class="ia-row-actions">
+
+                                                    <button
+                                                        t-if="
+                                                            pago.estado
+                                                                === 'borrador'
+                                                        "
+                                                        type="button"
+                                                        class="
+                                                            ia-action-link
+                                                            ia-action-link--success
+                                                        "
+                                                        t-att-disabled="
+                                                            state.paymentProcessingId
+                                                                === pago.id
+                                                        "
+                                                        t-on-click="
+                                                            () =>
+                                                                this.processPayment(
+                                                                    pago
+                                                                )
+                                                        "
+                                                    >
+                                                        Procesar
+                                                    </button>
+
+                                                    <button
+                                                        t-if="
+                                                            pago.estado
+                                                                === 'procesado'
+                                                        "
+                                                        type="button"
+                                                        class="
+                                                            ia-action-link
+                                                            ia-action-link--danger
+                                                        "
+                                                        t-att-disabled="
+                                                            state.paymentProcessingId
+                                                                === pago.id
+                                                        "
+                                                        t-on-click="
+                                                            () =>
+                                                                this.annulPayment(
+                                                                    pago
+                                                                )
+                                                        "
+                                                    >
+                                                        Anular
+                                                    </button>
+
+                                                    <span
+                                                        t-if="
+                                                            pago.estado
+                                                                === 'anulado'
+                                                        "
+                                                    >
+                                                        Sin acciones
+                                                    </span>
+
+                                                </div>
+                                            </td>
+
+                                        </tr>
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </div>
+
+                        <div
+                            class="ia-empty-state"
+                            t-else=""
+                        >
+                            <div class="ia-empty-state__icon">
+                                💳
+                            </div>
+
+                            <h3>No existen pagos registrados</h3>
+
+                            <p>
+                                Registra el primer pago usando
+                                el formulario superior.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <footer class="ia-modal__footer">
+
+                        <button
+                            type="button"
+                            class="
+                                ia-button
+                                ia-button--secondary
+                            "
+                            t-on-click="closePaymentModal"
+                            t-att-disabled="
+                                state.paymentSaving
+                                || state.paymentProcessingId
+                            "
+                        >
+                            Cerrar
+                        </button>
+
+                    </footer>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </t>
+
+</templates>

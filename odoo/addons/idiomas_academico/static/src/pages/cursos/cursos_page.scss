@@ -1,0 +1,491 @@
+.ia-module-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 22px;
+    gap: 24px;
+}
+
+.ia-module-header h2 {
+    margin: 7px 0 6px;
+    font-size: 27px;
+}
+
+.ia-module-header p {
+    max-width: 680px;
+    margin: 0;
+    color: #697386;
+    line-height: 1.55;
+}
+
+.ia-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 9px 15px;
+    gap: 7px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ia-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.ia-button--primary {
+    background: #5b4bdb;
+    color: #ffffff;
+}
+
+.ia-button--primary:hover:not(:disabled) {
+    background: #4939c7;
+}
+
+.ia-button--secondary {
+    border-color: #dce0e7;
+    background: #ffffff;
+    color: #30384b;
+}
+
+.ia-button--secondary:hover:not(:disabled) {
+    background: #f5f6f8;
+}
+
+.ia-course-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-bottom: 18px;
+    gap: 14px;
+}
+
+.ia-mini-stat {
+    display: flex;
+    min-height: 90px;
+    flex-direction: column;
+    justify-content: center;
+    padding: 16px 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 13px;
+    background: #ffffff;
+}
+
+.ia-mini-stat span {
+    color: #697386;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.ia-mini-stat strong {
+    margin-top: 5px;
+    font-size: 24px;
+}
+
+.ia-toolbar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+    gap: 11px;
+}
+
+.ia-search-box {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 240px;
+    height: 42px;
+    padding: 0 13px;
+    gap: 8px;
+    border: 1px solid #dce0e7;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.ia-search-box input {
+    width: 100%;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #172033;
+    font: inherit;
+    font-size: 12px;
+}
+
+.ia-filter-select {
+    min-width: 190px;
+    height: 42px;
+    padding: 0 11px;
+    border: 1px solid #dce0e7;
+    border-radius: 10px;
+    outline: none;
+    background: #ffffff;
+    color: #30384b;
+    font-size: 12px;
+}
+
+.ia-table-card {
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #ffffff;
+}
+
+.ia-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.ia-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.ia-data-table th {
+    padding: 13px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #f7f8fa;
+    color: #697386;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.ia-data-table td {
+    padding: 14px;
+    border-bottom: 1px solid #eef0f3;
+    vertical-align: middle;
+}
+
+.ia-data-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.ia-data-table tbody tr:hover {
+    background: #fafafe;
+}
+
+.ia-course-name {
+    display: flex;
+    min-width: 190px;
+    flex-direction: column;
+}
+
+.ia-course-name strong {
+    font-size: 12px;
+}
+
+.ia-course-name span {
+    margin-top: 4px;
+    color: #7b8495;
+    font-size: 10px;
+}
+
+.ia-date-range {
+    display: flex;
+    min-width: 105px;
+    flex-direction: column;
+}
+
+.ia-date-range small {
+    margin-top: 3px;
+    color: #7b8495;
+}
+
+.ia-capacity {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+}
+
+.ia-capacity strong {
+    font-size: 14px;
+}
+
+.ia-capacity span {
+    color: #7b8495;
+    font-size: 10px;
+}
+
+.ia-status {
+    display: inline-flex;
+    align-items: center;
+    min-height: 25px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ia-status--borrador {
+    background: #edf0f4;
+    color: #566071;
+}
+
+.ia-status--abierto {
+    background: #e7f8ef;
+    color: #157347;
+}
+
+.ia-status--completo {
+    background: #fff1d6;
+    color: #9a5a00;
+}
+
+.ia-status--ejecucion {
+    background: #e8efff;
+    color: #2454b8;
+}
+
+.ia-status--finalizado {
+    background: #e7f7f7;
+    color: #126d70;
+}
+
+.ia-status--cancelado {
+    background: #fdebec;
+    color: #b4232c;
+}
+
+.ia-table-actions-column {
+    min-width: 220px;
+}
+
+.ia-row-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.ia-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid #dce0e7;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #424b5f;
+    cursor: pointer;
+}
+
+.ia-action-link {
+    padding: 4px 6px;
+    border: 0;
+    background: transparent;
+    color: #5140d5;
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.ia-action-link--danger {
+    color: #bd2d36;
+}
+
+.ia-loading-state {
+    display: flex;
+    min-height: 300px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #697386;
+}
+
+.ia-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid #e3e5ea;
+    border-top-color: #5b4bdb;
+    border-radius: 50%;
+    animation: ia-spin 800ms linear infinite;
+}
+
+@keyframes ia-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Modal */
+
+.ia-modal-backdrop {
+    position: fixed;
+    z-index: 1100;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(14, 18, 32, 0.55);
+}
+
+.ia-modal {
+    display: flex;
+    width: 100%;
+    max-height: calc(100vh - 48px);
+    flex-direction: column;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 28px 80px rgba(15, 20, 35, 0.25);
+}
+
+.ia-modal--large {
+    max-width: 880px;
+}
+
+.ia-modal__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 21px 24px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.ia-modal__header h3 {
+    margin: 6px 0 0;
+    font-size: 20px;
+}
+
+.ia-modal__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 9px;
+    background: #f1f2f5;
+    color: #424b5f;
+    cursor: pointer;
+    font-size: 22px;
+}
+
+.ia-modal__body {
+    padding: 22px 24px;
+    overflow-y: auto;
+}
+
+.ia-modal__footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 16px 24px;
+    gap: 10px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.ia-form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.ia-form-field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.ia-form-field--wide {
+    grid-column: span 2;
+}
+
+.ia-form-field--full {
+    grid-column: 1 / -1;
+}
+
+.ia-form-field > span {
+    color: #4d5668;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.ia-form-field input,
+.ia-form-field select,
+.ia-form-field textarea {
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 11px;
+    border: 1px solid #d6dbe3;
+    border-radius: 9px;
+    outline: none;
+    background: #ffffff;
+    color: #172033;
+    font: inherit;
+    font-size: 12px;
+}
+
+.ia-form-field textarea {
+    resize: vertical;
+}
+
+.ia-form-field input:focus,
+.ia-form-field select:focus,
+.ia-form-field textarea:focus {
+    border-color: #7869e7;
+    box-shadow: 0 0 0 3px rgba(91, 75, 219, 0.10);
+}
+
+@media (max-width: 1000px) {
+    .ia-course-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ia-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 720px) {
+    .ia-module-header {
+        flex-direction: column;
+    }
+
+    .ia-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .ia-filter-select {
+        width: 100%;
+    }
+
+    .ia-course-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .ia-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ia-form-field--wide,
+    .ia-form-field--full {
+        grid-column: auto;
+    }
+}
+
+.ia-form-help {
+    margin: 0 0 18px;
+    padding: 11px 13px;
+    border: 1px solid #ded9ff;
+    border-radius: 9px;
+    background: #f4f1ff;
+    color: #5c5377;
+    font-size: 11px;
+}

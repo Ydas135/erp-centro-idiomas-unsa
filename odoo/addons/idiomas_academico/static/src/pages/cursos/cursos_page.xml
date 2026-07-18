@@ -1,0 +1,842 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="idiomas_academico.CursosPage">
+
+        <section class="ia-courses-page">
+
+            <div class="ia-module-header">
+                <div>
+                    <span class="ia-eyebrow">
+                        GESTIÓN ACADÉMICA
+                    </span>
+
+                    <h2>Catálogo de cursos</h2>
+
+                    <p>
+                        Administra la oferta académica,
+                        docentes, horarios, cupos y estados.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    class="ia-button ia-button--primary"
+                    t-on-click="openCreateForm"
+                >
+                    ＋ Nuevo curso
+                </button>
+            </div>
+
+            <div class="ia-course-stats">
+                <article class="ia-mini-stat">
+                    <span>Total de cursos</span>
+                    <strong t-esc="totalCursos"/>
+                </article>
+
+                <article class="ia-mini-stat">
+                    <span>Inscripciones abiertas</span>
+                    <strong t-esc="cursosAbiertos"/>
+                </article>
+
+                <article class="ia-mini-stat">
+                    <span>En ejecución</span>
+                    <strong t-esc="cursosEjecucion"/>
+                </article>
+
+                <article class="ia-mini-stat">
+                    <span>Cupos disponibles</span>
+                    <strong
+                        t-esc="cuposTotalesDisponibles"
+                    />
+                </article>
+            </div>
+
+            <div class="ia-toolbar">
+
+                <div class="ia-search-box">
+                    <span>⌕</span>
+
+                    <input
+                        type="search"
+                        placeholder="Buscar curso, código, horario o docente..."
+                        t-model="state.searchTerm"
+                    />
+                </div>
+
+                <select
+                    class="ia-filter-select"
+                    t-model="state.estadoFilter"
+                >
+                    <option value="todos">
+                        Todos los estados
+                    </option>
+                    <option value="borrador">
+                        Borrador
+                    </option>
+                    <option value="abierto">
+                        Inscripciones abiertas
+                    </option>
+                    <option value="completo">
+                        Cupo completo
+                    </option>
+                    <option value="ejecucion">
+                        En ejecución
+                    </option>
+                    <option value="finalizado">
+                        Finalizado
+                    </option>
+                    <option value="cancelado">
+                        Cancelado
+                    </option>
+                </select>
+
+                <button
+                    type="button"
+                    class="ia-button ia-button--secondary"
+                    t-on-click="loadCursos"
+                >
+                    ↻ Actualizar
+                </button>
+
+            </div>
+
+            <div
+                class="ia-loading-state"
+                t-if="state.loading"
+            >
+                <div class="ia-spinner"/>
+                <span>Cargando cursos...</span>
+            </div>
+
+            <div
+                class="ia-table-card"
+                t-elif="filteredCursos.length"
+            >
+                <div class="ia-table-wrapper">
+
+                    <table class="ia-data-table">
+
+                        <thead>
+                            <tr>
+                                <th>Curso</th>
+                                <th>Horario</th>
+                                <th>Fechas</th>
+                                <th>Docente</th>
+                                <th>Cupos</th>
+                                <th>Precio</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr
+                                t-foreach="filteredCursos"
+                                t-as="curso"
+                                t-key="curso.id"
+                            >
+
+                                <td>
+                                    <div class="ia-course-name">
+                                        <strong
+                                            t-esc="curso.nombre"
+                                        />
+
+                                        <span>
+                                            <t
+                                                t-esc="curso.codigo"
+                                            />
+                                            ·
+                                            <t
+                                                t-esc="
+                                                    getSelectionLabel(
+                                                        'modalidad',
+                                                        curso.modalidad
+                                                    )
+                                                "
+                                            />
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <t
+                                        t-esc="
+                                            getSelectionLabel(
+                                                'horario',
+                                                curso.horario
+                                            )
+                                        "
+                                    />
+                                </td>
+
+                                <td>
+                                    <div class="ia-date-range">
+                                        <span
+                                            t-esc="curso.fecha_inicio"
+                                        />
+
+                                        <small>
+                                            hasta
+                                            <t
+                                                t-esc="curso.fecha_fin"
+                                            />
+                                        </small>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <t
+                                        t-esc="
+                                            getDocenteName(
+                                                curso.docente_id
+                                            )
+                                        "
+                                    />
+                                </td>
+
+                                <td>
+                                    <div class="ia-capacity">
+                                        <strong
+                                            t-esc="
+                                                curso.cupos_disponibles
+                                            "
+                                        />
+                                        <span>
+                                            de
+                                            <t
+                                                t-esc="
+                                                    curso.capacidad_maxima
+                                                "
+                                            />
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        S/
+                                        <t
+                                            t-esc="
+                                                formatPrice(
+                                                    curso.precio
+                                                )
+                                            "
+                                        />
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <span
+                                        t-att-class="
+                                            getStatusClass(
+                                                curso.estado
+                                            )
+                                        "
+                                    >
+                                        <t
+                                            t-esc="
+                                                getSelectionLabel(
+                                                    'estado',
+                                                    curso.estado
+                                                )
+                                            "
+                                        />
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="ia-row-actions">
+
+                                        <button
+                                            type="button"
+                                            class="ia-icon-button"
+                                            title="Editar"
+                                            t-on-click="
+                                                () =>
+                                                    this.openEditForm(
+                                                        curso
+                                                    )
+                                            "
+                                        >
+                                            ✎
+                                        </button>
+
+                                        <button
+                                            t-if="
+                                                curso.estado
+                                                === 'borrador'
+                                            "
+                                            type="button"
+                                            class="ia-action-link"
+                                            t-on-click="
+                                                () =>
+                                                    this.openEnrollment(
+                                                        curso
+                                                    )
+                                            "
+                                        >
+                                            Abrir
+                                        </button>
+
+                                        <button
+                                            t-if="
+                                                curso.estado
+                                                === 'abierto'
+                                                ||
+                                                curso.estado
+                                                === 'completo'
+                                            "
+                                            type="button"
+                                            class="ia-action-link"
+                                            t-on-click="
+                                                () =>
+                                                    this.startCourse(
+                                                        curso
+                                                    )
+                                            "
+                                        >
+                                            Iniciar
+                                        </button>
+
+                                        <button
+                                            t-if="
+                                                curso.estado
+                                                === 'ejecucion'
+                                            "
+                                            type="button"
+                                            class="ia-action-link"
+                                            t-on-click="
+                                                () =>
+                                                    this.finishCourse(
+                                                        curso
+                                                    )
+                                            "
+                                        >
+                                            Finalizar
+                                        </button>
+
+                                        <button
+                                            t-if="
+                                                curso.estado
+                                                !== 'finalizado'
+                                                &amp;&amp;
+                                                curso.estado
+                                                !== 'cancelado'
+                                            "
+                                            type="button"
+                                            class="
+                                                ia-action-link
+                                                ia-action-link--danger
+                                            "
+                                            t-on-click="
+                                                () =>
+                                                    this.cancelCourse(
+                                                        curso
+                                                    )
+                                            "
+                                        >
+                                            Cancelar
+                                        </button>
+
+                                        <button
+                                            t-if="
+                                                curso.estado
+                                                === 'cancelado'
+                                            "
+                                            type="button"
+                                            class="ia-action-link"
+                                            t-on-click="
+                                                () =>
+                                                    this.returnToDraft(
+                                                        curso
+                                                    )
+                                            "
+                                        >
+                                            Restaurar
+                                        </button>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            </div>
+
+            <div
+                class="ia-empty-state"
+                t-else=""
+            >
+                <div class="ia-empty-state__icon">
+                    📚
+                </div>
+
+                <h2>No hay cursos registrados</h2>
+
+                <p>
+                    Crea el primer curso académico.
+                </p>
+
+                <button
+                    type="button"
+                    class="ia-button ia-button--primary"
+                    t-on-click="openCreateForm"
+                >
+                    Crear curso
+                </button>
+            </div>
+
+            <div
+                class="ia-modal-backdrop"
+                t-if="state.showForm"
+                t-on-click.self="closeForm"
+            >
+                <div class="ia-modal ia-modal--large">
+
+                    <header class="ia-modal__header">
+
+                        <div>
+                            <span class="ia-eyebrow">
+                                GESTIÓN DE CURSOS
+                            </span>
+
+                            <h3
+                                t-if="
+                                    state.formMode
+                                    === 'create'
+                                "
+                            >
+                                Registrar curso
+                            </h3>
+
+                            <h3 t-else="">
+                                Editar curso
+                            </h3>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="ia-modal__close"
+                            t-on-click="closeForm"
+                        >
+                            ×
+                        </button>
+
+                    </header>
+
+                    <div class="ia-modal__body">
+
+                        <p class="ia-form-help">
+                            El nombre, código y fecha final
+                            serán generados automáticamente.
+                        </p>
+
+                        <div class="ia-form-grid">
+
+                            <label class="ia-form-field">
+                                <span>Idioma *</span>
+
+                                <select
+                                    t-att-value="
+                                        state.form.idioma
+                                    "
+                                    t-on-change="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'idioma',
+                                                event
+                                            )
+                                    "
+                                >
+                                    <option value="ingles">
+                                        Inglés
+                                    </option>
+                                    <option value="frances">
+                                        Francés
+                                    </option>
+                                    <option value="portugues">
+                                        Portugués
+                                    </option>
+                                    <option value="italiano">
+                                        Italiano
+                                    </option>
+                                    <option value="aleman">
+                                        Alemán
+                                    </option>
+                                    <option value="quechua">
+                                        Quechua
+                                    </option>
+                                </select>
+                            </label>
+
+                            <label class="ia-form-field">
+                                <span>Nivel *</span>
+
+                                <select
+                                    t-att-value="
+                                        state.form.nivel
+                                    "
+                                    t-on-change="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'nivel',
+                                                event
+                                            )
+                                    "
+                                >
+                                    <option value="basico">
+                                        Básico
+                                    </option>
+                                    <option value="intermedio">
+                                        Intermedio
+                                    </option>
+                                    <option value="avanzado">
+                                        Avanzado
+                                    </option>
+                                    <option value="conversacion">
+                                        Conversación
+                                    </option>
+                                    <option value="preparacion">
+                                        Preparación internacional
+                                    </option>
+                                </select>
+                            </label>
+
+                            <label class="ia-form-field">
+                                <span>Modalidad *</span>
+
+                                <select
+                                    t-att-value="
+                                        state.form.modalidad
+                                    "
+                                    t-on-change="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'modalidad',
+                                                event
+                                            )
+                                    "
+                                >
+                                    <option value="presencial">
+                                        Presencial
+                                    </option>
+                                    <option value="virtual">
+                                        Virtual
+                                    </option>
+                                    <option value="hibrida">
+                                        Híbrida
+                                    </option>
+                                </select>
+                            </label>
+
+                            <label class="
+                                ia-form-field
+                                ia-form-field--wide
+                            ">
+                                <span>Horario *</span>
+
+                                <select
+                                    t-att-value="
+                                        state.form.horario
+                                    "
+                                    t-on-change="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'horario',
+                                                event
+                                            )
+                                    "
+                                >
+                                    <option
+                                        value="lmv_0800_1000"
+                                    >
+                                        Lunes, miércoles y viernes
+                                        — 08:00 a 10:00
+                                    </option>
+
+                                    <option
+                                        value="lmv_1800_2000"
+                                    >
+                                        Lunes, miércoles y viernes
+                                        — 18:00 a 20:00
+                                    </option>
+
+                                    <option
+                                        value="mj_0800_1100"
+                                    >
+                                        Martes y jueves
+                                        — 08:00 a 11:00
+                                    </option>
+
+                                    <option
+                                        value="mj_1800_2100"
+                                    >
+                                        Martes y jueves
+                                        — 18:00 a 21:00
+                                    </option>
+
+                                    <option
+                                        value="sab_0800_1200"
+                                    >
+                                        Sábados
+                                        — 08:00 a 12:00
+                                    </option>
+
+                                    <option
+                                        value="sab_1400_1800"
+                                    >
+                                        Sábados
+                                        — 14:00 a 18:00
+                                    </option>
+                                </select>
+                            </label>
+
+                            <label class="ia-form-field">
+                                <span>Docente</span>
+
+                                <select
+                                    t-att-value="
+                                        state.form.docente_id
+                                        || ''
+                                    "
+                                    t-on-change="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'docente_id',
+                                                event
+                                            )
+                                    "
+                                >
+                                    <option value="">
+                                        Sin asignar
+                                    </option>
+
+                                    <option
+                                        t-foreach="
+                                            state.docentes
+                                        "
+                                        t-as="docente"
+                                        t-key="docente.id"
+                                        t-att-value="
+                                            docente.id
+                                        "
+                                    >
+                                        <t
+                                            t-esc="
+                                                docente.name
+                                            "
+                                        />
+                                    </option>
+                                </select>
+                            </label>
+
+                            <label class="ia-form-field">
+                                <span>Fecha de inicio *</span>
+
+                                <input
+                                    type="date"
+                                    t-att-min="getToday()"
+                                    t-att-value="
+                                        state.form.fecha_inicio
+                                    "
+                                    t-on-input="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'fecha_inicio',
+                                                event
+                                            )
+                                    "
+                                />
+                            </label>
+
+                            <label class="ia-form-field">
+                                <span>Duración *</span>
+
+                                <select
+                                    t-att-value="
+                                        state.form
+                                            .duracion_semanas
+                                    "
+                                    t-on-change="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'duracion_semanas',
+                                                event
+                                            )
+                                    "
+                                >
+                                    <option value="4">
+                                        4 semanas
+                                    </option>
+                                    <option value="8">
+                                        8 semanas
+                                    </option>
+                                    <option value="12">
+                                        12 semanas
+                                    </option>
+                                    <option value="16">
+                                        16 semanas
+                                    </option>
+                                </select>
+                            </label>
+
+                            <label class="ia-form-field">
+                                <span>Capacidad máxima *</span>
+
+                                <select
+                                    t-att-value="
+                                        state.form
+                                            .capacidad_maxima
+                                    "
+                                    t-on-change="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'capacidad_maxima',
+                                                event
+                                            )
+                                    "
+                                >
+                                    <option value="10">
+                                        10 estudiantes
+                                    </option>
+                                    <option value="15">
+                                        15 estudiantes
+                                    </option>
+                                    <option value="20">
+                                        20 estudiantes
+                                    </option>
+                                    <option value="25">
+                                        25 estudiantes
+                                    </option>
+                                    <option value="30">
+                                        30 estudiantes
+                                    </option>
+                                </select>
+                            </label>
+
+                            <label class="ia-form-field">
+                                <span>Precio *</span>
+
+                                <select
+                                    t-att-value="
+                                        state.form.precio
+                                    "
+                                    t-on-change="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'precio',
+                                                event
+                                            )
+                                    "
+                                >
+                                    <option value="250">
+                                        S/ 250.00
+                                    </option>
+                                    <option value="300">
+                                        S/ 300.00
+                                    </option>
+                                    <option value="350">
+                                        S/ 350.00
+                                    </option>
+                                    <option value="400">
+                                        S/ 400.00
+                                    </option>
+                                    <option value="450">
+                                        S/ 450.00
+                                    </option>
+                                </select>
+                            </label>
+
+                            <label class="
+                                ia-form-field
+                                ia-form-field--full
+                            ">
+                                <span>
+                                    Descripción opcional
+                                </span>
+
+                                <textarea
+                                    rows="3"
+                                    placeholder="
+                                        Información adicional
+                                        del curso
+                                    "
+                                    t-att-value="
+                                        state.form.descripcion
+                                    "
+                                    t-on-input="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'descripcion',
+                                                event
+                                            )
+                                    "
+                                />
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                    <footer class="ia-modal__footer">
+
+                        <button
+                            type="button"
+                            class="
+                                ia-button
+                                ia-button--secondary
+                            "
+                            t-on-click="closeForm"
+                            t-att-disabled="
+                                state.saving
+                            "
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="button"
+                            class="
+                                ia-button
+                                ia-button--primary
+                            "
+                            t-on-click="saveCurso"
+                            t-att-disabled="
+                                state.saving
+                            "
+                        >
+                            <t t-if="state.saving">
+                                Guardando...
+                            </t>
+
+                            <t
+                                t-elif="
+                                    state.formMode
+                                    === 'create'
+                                "
+                            >
+                                Registrar curso
+                            </t>
+
+                            <t t-else="">
+                                Guardar cambios
+                            </t>
+                        </button>
+
+                    </footer>
+
+                </div>
+            </div>
+
+        </section>
+
+    </t>
+
+</templates>

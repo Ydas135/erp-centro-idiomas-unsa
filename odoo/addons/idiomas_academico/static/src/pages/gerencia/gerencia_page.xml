@@ -1,0 +1,743 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<templates xml:space="preserve">
+
+    <t t-name="idiomas_academico.GerenciaPage">
+
+        <div class="management-page">
+
+            <!-- CABECERA -->
+            <header class="management-header">
+
+                <div>
+                    <span class="management-eyebrow">
+                        Control ejecutivo
+                    </span>
+
+                    <h1>Gerencia y Reportes</h1>
+
+                    <p>
+                        Indicadores financieros, académicos,
+                        comerciales y operativos del Centro de Idiomas.
+                    </p>
+                </div>
+
+                <div class="management-header__actions">
+
+                    <div class="management-update-info">
+                        <i class="fa fa-clock-o"/>
+
+                        <span>
+                            Actualizado:
+                            <strong
+                                t-esc="formatDateTime(
+                                    state.fechaActualizacion
+                                )"
+                            />
+                        </span>
+                    </div>
+
+                    <select
+                        class="management-period-select"
+                        t-model="state.periodo"
+                        t-on-change="changePeriodo"
+                        t-att-disabled="state.loading"
+                    >
+                        <option value="mes">
+                            Mes actual
+                        </option>
+
+                        <option value="trimestre">
+                            Trimestre actual
+                        </option>
+
+                        <option value="anio">
+                            Año actual
+                        </option>
+                    </select>
+
+                    <button
+                        type="button"
+                        class="management-refresh"
+                        t-on-click="loadReporte"
+                        t-att-disabled="state.loading"
+                    >
+                        <i
+                            class="fa fa-refresh"
+                            t-att-class="{
+                                'fa-spin': state.loading
+                            }"
+                        />
+
+                        Actualizar
+                    </button>
+
+                </div>
+
+            </header>
+
+            <!-- RANGO -->
+            <section class="management-period-banner">
+
+                <div>
+                    <span>Periodo seleccionado</span>
+
+                    <strong t-esc="getPeriodoLabel()"/>
+                </div>
+
+                <div class="management-period-banner__dates">
+                    <i class="fa fa-calendar"/>
+
+                    <span>
+                        <t t-esc="formatDate(state.rango.inicio)"/>
+                        —
+                        <t t-esc="formatDate(state.rango.fin)"/>
+                    </span>
+                </div>
+
+            </section>
+
+            <!-- LOADING -->
+            <div
+                t-if="state.loading"
+                class="management-loading"
+            >
+                <i class="fa fa-spinner fa-spin"/>
+
+                <span>
+                    Preparando reporte gerencial...
+                </span>
+            </div>
+
+            <t t-else="">
+
+                <!-- KPIs -->
+                <section class="management-kpi-grid">
+
+                    <article class="management-kpi">
+
+                        <div class="management-kpi__icon income-icon">
+                            <i class="fa fa-arrow-circle-up"/>
+                        </div>
+
+                        <div>
+                            <span>Ingresos</span>
+
+                            <strong
+                                t-esc="formatCurrency(
+                                    state.indicadores.ingresos
+                                )"
+                            />
+
+                            <small>
+                                Pagos procesados en el periodo
+                            </small>
+                        </div>
+
+                    </article>
+
+                    <article class="management-kpi">
+
+                        <div class="management-kpi__icon purchase-icon">
+                            <i class="fa fa-arrow-circle-down"/>
+                        </div>
+
+                        <div>
+                            <span>Compras</span>
+
+                            <strong
+                                t-esc="formatCurrency(
+                                    state.indicadores.compras
+                                )"
+                            />
+
+                            <small>
+                                Egresos por órdenes no canceladas
+                            </small>
+                        </div>
+
+                    </article>
+
+                    <article
+                        class="management-kpi"
+                        t-att-class="getBalanceClass()"
+                    >
+
+                        <div class="management-kpi__icon balance-icon">
+                            <i class="fa fa-balance-scale"/>
+                        </div>
+
+                        <div>
+                            <span>Balance operativo</span>
+
+                            <strong
+                                t-esc="formatCurrency(
+                                    state.indicadores.balance
+                                )"
+                            />
+
+                            <small>
+                                Ingresos menos compras
+                            </small>
+                        </div>
+
+                    </article>
+
+                    <article class="management-kpi">
+
+                        <div class="management-kpi__icon margin-icon">
+                            <i class="fa fa-percent"/>
+                        </div>
+
+                        <div>
+                            <span>Margen operativo</span>
+
+                            <strong
+                                t-esc="formatPercentage(
+                                    state.indicadores.margen
+                                )"
+                            />
+
+                            <small>
+                                Rentabilidad estimada del periodo
+                            </small>
+                        </div>
+
+                    </article>
+
+                    <article class="management-kpi">
+
+                        <div class="management-kpi__icon enrollment-icon">
+                            <i class="fa fa-graduation-cap"/>
+                        </div>
+
+                        <div>
+                            <span>Matrículas confirmadas</span>
+
+                            <strong
+                                t-esc="formatNumber(
+                                    state.indicadores.matriculas
+                                )"
+                            />
+
+                            <small>
+                                Inscripciones académicas activas
+                            </small>
+                        </div>
+
+                    </article>
+
+                    <article class="management-kpi">
+
+                        <div class="management-kpi__icon conversion-icon">
+                            <i class="fa fa-line-chart"/>
+                        </div>
+
+                        <div>
+                            <span>Conversión comercial</span>
+
+                            <strong
+                                t-esc="formatPercentage(
+                                    state.indicadores.conversion
+                                )"
+                            />
+
+                            <small>
+                                Interesados convertidos
+                            </small>
+                        </div>
+
+                    </article>
+
+                </section>
+
+                <!-- CONTENIDO -->
+                <section class="management-main-grid">
+
+                    <div class="management-main-column">
+
+                        <!-- FINANZAS -->
+                        <article class="management-panel">
+
+                            <header class="management-panel__header">
+
+                                <div>
+                                    <span class="management-panel__eyebrow">
+                                        Rendimiento
+                                    </span>
+
+                                    <h2>Resumen financiero</h2>
+                                </div>
+
+                                <i class="fa fa-money"/>
+
+                            </header>
+
+                            <div class="management-finance-grid">
+
+                                <div class="management-finance-card">
+                                    <span>Pagos procesados</span>
+
+                                    <strong
+                                        t-esc="state.ingresos.cantidad"
+                                    />
+
+                                    <small
+                                        t-esc="formatCurrency(
+                                            state.ingresos.total
+                                        )"
+                                    />
+                                </div>
+
+                                <div class="management-finance-card">
+                                    <span>Pagos pendientes</span>
+
+                                    <strong
+                                        t-esc="formatCurrency(
+                                            state.ingresos.pendiente
+                                        )"
+                                    />
+
+                                    <small>
+                                        Por confirmar
+                                    </small>
+                                </div>
+
+                                <div class="management-finance-card">
+                                    <span>Pagos rechazados</span>
+
+                                    <strong
+                                        t-esc="formatCurrency(
+                                            state.ingresos.rechazado
+                                        )"
+                                    />
+
+                                    <small>
+                                        No procesados
+                                    </small>
+                                </div>
+
+                                <div class="management-finance-card">
+                                    <span>Órdenes de compra</span>
+
+                                    <strong
+                                        t-esc="state.compras.cantidad"
+                                    />
+
+                                    <small
+                                        t-esc="formatCurrency(
+                                            state.compras.total
+                                        )"
+                                    />
+                                </div>
+
+                            </div>
+
+                        </article>
+
+                        <!-- ÁREAS -->
+                        <section class="management-module-grid">
+
+                            <!-- CRM -->
+                            <article class="management-module-card">
+
+                                <header>
+                                    <div>
+                                        <span class="module-card-icon crm">
+                                            <i class="fa fa-users"/>
+                                        </span>
+
+                                        <div>
+                                            <h3>CRM y Admisiones</h3>
+                                            <small>
+                                                Rendimiento comercial
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    <strong
+                                        t-esc="formatPercentage(
+                                            state.crm.conversion
+                                        )"
+                                    />
+                                </header>
+
+                                <div class="management-module-stats">
+
+                                    <div>
+                                        <span>Interesados</span>
+
+                                        <strong
+                                            t-esc="state.crm.interesados"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Oportunidades</span>
+
+                                        <strong
+                                            t-esc="state.crm.oportunidades"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Convertidos</span>
+
+                                        <strong
+                                            t-esc="state.crm.convertidos"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Conversión</span>
+
+                                        <strong
+                                            t-esc="formatPercentage(
+                                                state.crm.conversion
+                                            )"
+                                        />
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                            <!-- MATRÍCULAS -->
+                            <article class="management-module-card">
+
+                                <header>
+                                    <div>
+                                        <span class="module-card-icon enrollment">
+                                            <i class="fa fa-graduation-cap"/>
+                                        </span>
+
+                                        <div>
+                                            <h3>Matrículas</h3>
+                                            <small>
+                                                Control académico
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    <strong
+                                        t-esc="state.matriculas.total"
+                                    />
+                                </header>
+
+                                <div class="management-module-stats">
+
+                                    <div>
+                                        <span>Confirmadas</span>
+
+                                        <strong
+                                            t-esc="
+                                                state.matriculas.confirmadas
+                                            "
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Pendientes</span>
+
+                                        <strong
+                                            t-esc="
+                                                state.matriculas.pendientes
+                                            "
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Canceladas</span>
+
+                                        <strong
+                                            t-esc="
+                                                state.matriculas.canceladas
+                                            "
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Avance</span>
+
+                                        <strong>
+                                            <t
+                                                t-esc="getProgress(
+                                                    state.matriculas.confirmadas,
+                                                    state.matriculas.total
+                                                )"
+                                            />%
+                                        </strong>
+                                    </div>
+
+                                </div>
+
+                                <div class="management-progress">
+                                    <div
+                                        class="management-progress__value"
+                                        t-att-style="
+                                            'width: ' +
+                                            getProgress(
+                                                state.matriculas.confirmadas,
+                                                state.matriculas.total
+                                            ) +
+                                            '%;'
+                                        "
+                                    />
+                                </div>
+
+                            </article>
+
+                            <!-- COMPRAS -->
+                            <article class="management-module-card">
+
+                                <header>
+                                    <div>
+                                        <span class="module-card-icon purchase">
+                                            <i class="fa fa-shopping-cart"/>
+                                        </span>
+
+                                        <div>
+                                            <h3>Compras</h3>
+                                            <small>
+                                                Abastecimiento
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    <strong
+                                        t-esc="formatCurrency(
+                                            state.compras.total
+                                        )"
+                                    />
+                                </header>
+
+                                <div class="management-module-stats">
+
+                                    <div>
+                                        <span>Borradores</span>
+
+                                        <strong
+                                            t-esc="
+                                                state.compras.borradores
+                                            "
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Confirmadas</span>
+
+                                        <strong
+                                            t-esc="
+                                                state.compras.confirmadas
+                                            "
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Recibidas</span>
+
+                                        <strong
+                                            t-esc="
+                                                state.compras.recibidas
+                                            "
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Total</span>
+
+                                        <strong
+                                            t-esc="
+                                                state.compras.cantidad
+                                            "
+                                        />
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                            <!-- INVENTARIO -->
+                            <article class="management-module-card">
+
+                                <header>
+                                    <div>
+                                        <span class="module-card-icon stock">
+                                            <i class="fa fa-cubes"/>
+                                        </span>
+
+                                        <div>
+                                            <h3>Inventario</h3>
+                                            <small>
+                                                Estado de materiales
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    <strong
+                                        t-esc="
+                                            state.inventario.materiales
+                                        "
+                                    />
+                                </header>
+
+                                <div class="management-module-stats">
+
+                                    <div>
+                                        <span>Materiales</span>
+
+                                        <strong
+                                            t-esc="
+                                                state.inventario.materiales
+                                            "
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Stock total</span>
+
+                                        <strong
+                                            t-esc="formatNumber(
+                                                state.inventario.stock_total
+                                            )"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Stock crítico</span>
+
+                                        <strong
+                                            t-esc="
+                                                state.inventario.stock_critico
+                                            "
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Sin stock</span>
+
+                                        <strong
+                                            t-esc="
+                                                state.inventario.sin_stock
+                                            "
+                                        />
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                        </section>
+
+                    </div>
+
+                    <!-- ALERTAS -->
+                    <aside class="management-side-column">
+
+                        <article class="management-panel alerts-panel">
+
+                            <header class="management-panel__header">
+
+                                <div>
+                                    <span class="management-panel__eyebrow">
+                                        Seguimiento
+                                    </span>
+
+                                    <h2>Alertas gerenciales</h2>
+                                </div>
+
+                                <i class="fa fa-bell-o"/>
+
+                            </header>
+
+                            <div
+                                t-if="state.alertas.length"
+                                class="management-alert-list"
+                            >
+
+                                <article
+                                    t-foreach="state.alertas"
+                                    t-as="alerta"
+                                    t-key="
+                                        alerta.tipo +
+                                        '-' +
+                                        alerta.titulo +
+                                        '-' +
+                                        alerta.modulo
+                                    "
+                                    class="management-alert"
+                                    t-att-class="
+                                        getAlertClass(alerta.tipo)
+                                    "
+                                >
+
+                                    <div class="management-alert__icon">
+                                        <i
+                                            class="fa"
+                                            t-att-class="
+                                                getAlertIcon(alerta.tipo)
+                                            "
+                                        />
+                                    </div>
+
+                                    <div class="management-alert__content">
+
+                                        <strong
+                                            t-esc="alerta.titulo"
+                                        />
+
+                                        <p
+                                            t-esc="alerta.descripcion"
+                                        />
+
+                                        <button
+                                            t-if="
+                                                alerta.modulo and
+                                                alerta.modulo !== 'dashboard'
+                                            "
+                                            type="button"
+                                            t-on-click="
+                                                () =>
+                                                    this.navigateTo(
+                                                        alerta.modulo
+                                                    )
+                                            "
+                                        >
+                                            Revisar módulo
+                                            <i class="fa fa-arrow-right"/>
+                                        </button>
+
+                                    </div>
+
+                                </article>
+
+                            </div>
+
+                            <div
+                                t-else=""
+                                class="management-alert-empty"
+                            >
+                                <i class="fa fa-check-circle"/>
+
+                                <strong>
+                                    Sin alertas
+                                </strong>
+
+                                <span>
+                                    No hay observaciones para este periodo.
+                                </span>
+                            </div>
+
+                        </article>
+
+                    </aside>
+
+                </section>
+
+            </t>
+
+        </div>
+
+    </t>
+
+</templates>

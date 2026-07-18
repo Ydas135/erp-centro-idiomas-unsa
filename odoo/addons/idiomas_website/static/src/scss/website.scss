@@ -1,0 +1,273 @@
+.idiomas-website {
+    background: #ffffff;
+    color: #172b4d;
+}
+
+.idiomas-hero {
+    min-height: 720px;
+    display: flex;
+    align-items: center;
+    padding: 110px 0;
+    color: #ffffff;
+    background:
+        radial-gradient(
+            circle at top right,
+            rgba(64, 165, 255, 0.35),
+            transparent 38%
+        ),
+        linear-gradient(
+            135deg,
+            #071f3d,
+            #0c477f
+        );
+}
+
+.idiomas-eyebrow {
+    display: inline-block;
+    margin-bottom: 14px;
+    color: #2fa9ff;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+}
+
+.idiomas-hero .idiomas-eyebrow {
+    color: #85d2ff;
+}
+
+.idiomas-hero__title {
+    max-width: 760px;
+    margin-bottom: 24px;
+    font-size: clamp(42px, 6vw, 72px);
+    font-weight: 800;
+    line-height: 1.03;
+}
+
+.idiomas-hero__description {
+    max-width: 680px;
+    margin-bottom: 32px;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 19px;
+    line-height: 1.75;
+}
+
+.idiomas-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.idiomas-hero__card {
+    padding: 42px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.18);
+    backdrop-filter: blur(12px);
+}
+
+.idiomas-hero__card-icon {
+    display: grid;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 24px;
+    place-items: center;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.15);
+    font-size: 28px;
+}
+
+.idiomas-hero__card strong {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 24px;
+}
+
+.idiomas-hero__card p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.76);
+    line-height: 1.7;
+}
+
+.idiomas-section {
+    padding: 100px 0;
+}
+
+.idiomas-section--muted {
+    background: #f4f8fc;
+}
+
+.idiomas-section__heading {
+    max-width: 720px;
+    margin: 0 auto 48px;
+    text-align: center;
+}
+
+.idiomas-section__heading h2,
+.idiomas-section h2 {
+    margin-bottom: 18px;
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.idiomas-section__heading p,
+.idiomas-section > p {
+    color: #637083;
+    font-size: 17px;
+    line-height: 1.7;
+}
+
+.idiomas-feature-card,
+.idiomas-course-card {
+    height: 100%;
+    padding: 34px;
+    border: 1px solid #e5ebf2;
+    border-radius: 24px;
+    background: #ffffff;
+    box-shadow: 0 16px 45px rgba(21, 46, 75, 0.07);
+    transition:
+        transform 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.idiomas-feature-card:hover,
+.idiomas-course-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 24px 55px rgba(21, 46, 75, 0.12);
+}
+
+.idiomas-feature-card > i {
+    margin-bottom: 24px;
+    color: #1479c9;
+    font-size: 34px;
+}
+
+.idiomas-feature-card h3,
+.idiomas-course-card h3 {
+    margin-bottom: 14px;
+    font-size: 22px;
+    font-weight: 750;
+}
+
+.idiomas-feature-card p,
+.idiomas-course-card p {
+    margin: 0;
+    color: #657386;
+    line-height: 1.7;
+}
+
+.idiomas-course-card__code {
+    display: grid;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 24px;
+    place-items: center;
+    border-radius: 18px;
+    color: #ffffff;
+    background: #1479c9;
+    font-weight: 800;
+}
+
+.idiomas-course-card a {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 24px;
+    color: #1479c9;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.idiomas-mode-list {
+    display: grid;
+    gap: 18px;
+}
+
+.idiomas-mode-item {
+    display: flex;
+    gap: 20px;
+    padding: 24px;
+    border: 1px solid #e3eaf1;
+    border-radius: 20px;
+    background: #ffffff;
+}
+
+.idiomas-mode-item > i {
+    display: grid;
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
+    place-items: center;
+    border-radius: 16px;
+    color: #1479c9;
+    background: #e9f5ff;
+    font-size: 21px;
+}
+
+.idiomas-mode-item strong {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 18px;
+}
+
+.idiomas-mode-item p {
+    margin: 0;
+    color: #66758a;
+}
+
+.idiomas-contact {
+    color: #ffffff;
+    background: #081f38;
+}
+
+.idiomas-contact .idiomas-eyebrow {
+    color: #7dccff;
+}
+
+.idiomas-contact p {
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.idiomas-contact-form {
+    padding: 36px;
+    border-radius: 26px;
+    color: #172b4d;
+    background: #ffffff;
+    box-shadow: 0 25px 65px rgba(0, 0, 0, 0.18);
+}
+
+.idiomas-contact-form .form-control,
+.idiomas-contact-form .form-select {
+    min-height: 48px;
+    border-radius: 12px;
+}
+
+.idiomas-contact-form textarea.form-control {
+    min-height: 120px;
+}
+
+@media (max-width: 991px) {
+    .idiomas-hero {
+        min-height: auto;
+        padding: 80px 0;
+    }
+
+    .idiomas-hero__card {
+        margin-top: 45px;
+    }
+
+    .idiomas-section {
+        padding: 75px 0;
+    }
+}
+
+@media (max-width: 575px) {
+    .idiomas-hero__title {
+        font-size: 40px;
+    }
+
+    .idiomas-contact-form {
+        padding: 24px;
+    }
+}

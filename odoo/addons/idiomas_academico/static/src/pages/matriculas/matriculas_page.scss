@@ -1,0 +1,155 @@
+.ia-enrollment-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.ia-status--matricula-borrador {
+    background: #eef2ff;
+    color: #4338ca;
+}
+
+.ia-status--matricula-confirmada {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.ia-status--matricula-cancelada {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.ia-status--matricula-finalizada {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.ia-action-link--success {
+    color: #15803d;
+}
+
+.ia-warning-text {
+    color: #b45309 !important;
+}
+
+.ia-selection-card {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid #e4e0f3;
+    border-radius: 14px;
+    background: #faf9ff;
+}
+
+.ia-selection-card div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ia-selection-card span {
+    color: #777188;
+    font-size: 12px;
+}
+
+.ia-selection-card strong {
+    color: #28233c;
+    font-size: 14px;
+}
+
+.ia-course-preview {
+    padding: 18px;
+    border: 1px solid #ddd7f3;
+    border-radius: 16px;
+    background: #faf9ff;
+}
+
+.ia-course-preview__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e7e3f3;
+}
+
+.ia-course-preview__header span {
+    display: block;
+    margin-bottom: 4px;
+    color: #777188;
+    font-size: 12px;
+}
+
+.ia-course-preview__header h4 {
+    margin: 0;
+    color: #28233c;
+    font-size: 17px;
+}
+
+.ia-course-preview__price {
+    color: #5946c5;
+    font-size: 18px;
+}
+
+.ia-course-preview__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    padding-top: 16px;
+}
+
+.ia-course-preview__grid div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ia-course-preview__grid span {
+    color: #777188;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.ia-course-preview__grid strong {
+    color: #332d48;
+    font-size: 13px;
+}
+
+.ia-cups-available {
+    color: #15803d !important;
+    font-size: 16px !important;
+}
+
+.ia-business-warning {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid #f5d78e;
+    border-radius: 12px;
+    background: #fff8e6;
+    color: #854d0e;
+}
+
+.ia-business-warning > span {
+    font-size: 20px;
+}
+
+.ia-business-warning strong {
+    display: block;
+    margin-bottom: 3px;
+}
+
+.ia-business-warning p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+    .ia-selection-card,
+    .ia-course-preview__grid {
+        grid-template-columns: 1fr;
+    }
+}

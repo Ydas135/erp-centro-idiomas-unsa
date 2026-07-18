@@ -1,0 +1,816 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<templates xml:space="preserve">
+
+    <t t-name="idiomas_academico.DashboardPage">
+
+        <div class="idiomas-dashboard-page">
+
+            <!-- CABECERA -->
+            <header class="dashboard-header">
+
+                <div>
+                    <span class="dashboard-eyebrow">
+                        Centro de Idiomas
+                    </span>
+
+                    <h1>Dashboard General</h1>
+
+                    <p>
+                        Resumen integral de la operación académica,
+                        comercial y administrativa.
+                    </p>
+                </div>
+
+                <div class="dashboard-header-actions">
+
+                    <div class="dashboard-updated">
+                        <i class="fa fa-clock-o"/>
+
+                        <span>
+                            Actualizado:
+                            <strong
+                                t-esc="formatDateTime(
+                                    state.fechaActualizacion
+                                )"
+                            />
+                        </span>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="dashboard-refresh"
+                        t-on-click="loadDashboard"
+                        t-att-disabled="state.loading"
+                    >
+                        <i
+                            class="fa fa-refresh"
+                            t-att-class="{
+                                'fa-spin': state.loading
+                            }"
+                        />
+
+                        Actualizar
+                    </button>
+
+                </div>
+
+            </header>
+
+            <!-- LOADING -->
+            <div
+                t-if="state.loading"
+                class="dashboard-loading"
+            >
+                <i class="fa fa-spinner fa-spin"/>
+
+                <span>
+                    Cargando información general...
+                </span>
+            </div>
+
+            <t t-else="">
+
+                <!-- KPIs PRINCIPALES -->
+                <section class="dashboard-kpis">
+
+                    <article class="dashboard-kpi kpi-crm">
+
+                        <div class="dashboard-kpi-icon">
+                            <i class="fa fa-users"/>
+                        </div>
+
+                        <div class="dashboard-kpi-content">
+                            <span>Interesados registrados</span>
+
+                            <strong
+                                t-esc="formatNumber(
+                                    state.resumen.interesados
+                                )"
+                            />
+
+                            <small>
+                                Gestión comercial y seguimiento
+                            </small>
+                        </div>
+
+                    </article>
+
+                    <article class="dashboard-kpi kpi-courses">
+
+                        <div class="dashboard-kpi-icon">
+                            <i class="fa fa-book"/>
+                        </div>
+
+                        <div class="dashboard-kpi-content">
+                            <span>Cursos activos</span>
+
+                            <strong
+                                t-esc="formatNumber(
+                                    state.resumen.cursos_activos
+                                )"
+                            />
+
+                            <small>
+                                Cursos actualmente disponibles
+                            </small>
+                        </div>
+
+                    </article>
+
+                    <article class="dashboard-kpi kpi-enrollments">
+
+                        <div class="dashboard-kpi-icon">
+                            <i class="fa fa-graduation-cap"/>
+                        </div>
+
+                        <div class="dashboard-kpi-content">
+                            <span>Matrículas confirmadas</span>
+
+                            <strong
+                                t-esc="formatNumber(
+                                    state.resumen.matriculas_confirmadas
+                                )"
+                            />
+
+                            <small>
+                                Estudiantes con matrícula activa
+                            </small>
+                        </div>
+
+                    </article>
+
+                    <article class="dashboard-kpi kpi-income">
+
+                        <div class="dashboard-kpi-icon">
+                            <i class="fa fa-money"/>
+                        </div>
+
+                        <div class="dashboard-kpi-content">
+                            <span>Ingresos procesados</span>
+
+                            <strong
+                                t-esc="formatCurrency(
+                                    state.resumen.ingresos
+                                )"
+                            />
+
+                            <small>
+                                Pagos confirmados
+                            </small>
+                        </div>
+
+                    </article>
+
+                    <article class="dashboard-kpi kpi-purchases">
+
+                        <div class="dashboard-kpi-icon">
+                            <i class="fa fa-shopping-cart"/>
+                        </div>
+
+                        <div class="dashboard-kpi-content">
+                            <span>Total en compras</span>
+
+                            <strong
+                                t-esc="formatCurrency(
+                                    state.resumen.compras
+                                )"
+                            />
+
+                            <small>
+                                Órdenes no canceladas
+                            </small>
+                        </div>
+
+                    </article>
+
+                    <article class="dashboard-kpi kpi-stock">
+
+                        <div class="dashboard-kpi-icon">
+                            <i class="fa fa-exclamation-triangle"/>
+                        </div>
+
+                        <div class="dashboard-kpi-content">
+                            <span>Stock crítico</span>
+
+                            <strong
+                                t-esc="formatNumber(
+                                    state.resumen.stock_critico
+                                )"
+                            />
+
+                            <small>
+                                Materiales que requieren reposición
+                            </small>
+                        </div>
+
+                    </article>
+
+                </section>
+
+                <!-- CONTENIDO GENERAL -->
+                <section class="dashboard-main-grid">
+
+                    <!-- COLUMNA PRINCIPAL -->
+                    <div class="dashboard-main-column">
+
+                        <!-- PROCESO COMERCIAL Y ACADÉMICO -->
+                        <article class="dashboard-panel">
+
+                            <header class="dashboard-panel-header">
+
+                                <div>
+                                    <span class="panel-eyebrow">
+                                        Flujo principal
+                                    </span>
+
+                                    <h2>
+                                        Proceso comercial y académico
+                                    </h2>
+                                </div>
+
+                                <i class="fa fa-line-chart"/>
+
+                            </header>
+
+                            <div class="process-flow">
+
+                                <div class="process-step">
+                                    <div class="process-number">
+                                        <t
+                                            t-esc="state.crm.total"
+                                        />
+                                    </div>
+
+                                    <span>Interesados</span>
+                                    <small>CRM</small>
+                                </div>
+
+                                <div class="process-arrow">
+                                    <i class="fa fa-chevron-right"/>
+                                </div>
+
+                                <div class="process-step">
+                                    <div class="process-number">
+                                        <t
+                                            t-esc="state.crm.oportunidades"
+                                        />
+                                    </div>
+
+                                    <span>Oportunidades</span>
+                                    <small>Seguimiento</small>
+                                </div>
+
+                                <div class="process-arrow">
+                                    <i class="fa fa-chevron-right"/>
+                                </div>
+
+                                <div class="process-step">
+                                    <div class="process-number">
+                                        <t
+                                            t-esc="state.matriculas.total"
+                                        />
+                                    </div>
+
+                                    <span>Matrículas</span>
+                                    <small>Registro</small>
+                                </div>
+
+                                <div class="process-arrow">
+                                    <i class="fa fa-chevron-right"/>
+                                </div>
+
+                                <div class="process-step">
+                                    <div class="process-number">
+                                        <t
+                                            t-esc="state.pagos.procesados"
+                                        />
+                                    </div>
+
+                                    <span>Pagos</span>
+                                    <small>Confirmados</small>
+                                </div>
+
+                            </div>
+
+                        </article>
+
+                        <!-- TARJETAS DE MÓDULOS -->
+                        <div class="dashboard-module-grid">
+
+                            <!-- CRM -->
+                            <article class="module-card">
+
+                                <header>
+                                    <div class="module-title">
+                                        <span class="module-icon crm-icon">
+                                            <i class="fa fa-users"/>
+                                        </span>
+
+                                        <div>
+                                            <h3>CRM</h3>
+                                            <small>
+                                                Gestión de interesados
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    <strong
+                                        t-esc="state.crm.total"
+                                    />
+                                </header>
+
+                                <div class="module-stats">
+
+                                    <div>
+                                        <span>Nuevos</span>
+                                        <strong
+                                            t-esc="state.crm.nuevos"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Oportunidades</span>
+                                        <strong
+                                            t-esc="state.crm.oportunidades"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Convertidos</span>
+                                        <strong
+                                            t-esc="state.crm.convertidos"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Seguimientos</span>
+                                        <strong
+                                            t-esc="
+                                                state.crm
+                                                    .seguimientos_pendientes
+                                            "
+                                        />
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                            <!-- CURSOS -->
+                            <article class="module-card">
+
+                                <header>
+                                    <div class="module-title">
+                                        <span class="module-icon courses-icon">
+                                            <i class="fa fa-book"/>
+                                        </span>
+
+                                        <div>
+                                            <h3>Cursos</h3>
+                                            <small>
+                                                Oferta académica
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    <strong
+                                        t-esc="state.cursos.total"
+                                    />
+                                </header>
+
+                                <div class="module-stats">
+
+                                    <div>
+                                        <span>Activos</span>
+                                        <strong
+                                            t-esc="state.cursos.activos"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Próximos</span>
+                                        <strong
+                                            t-esc="state.cursos.proximos"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Matriculados</span>
+                                        <strong
+                                            t-esc="
+                                                state.cursos.matriculados
+                                            "
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Cupos disponibles</span>
+                                        <strong
+                                            t-esc="
+                                                state.cursos
+                                                    .cupos_disponibles
+                                            "
+                                        />
+                                    </div>
+
+                                </div>
+
+                                <div class="module-progress">
+
+                                    <div class="progress-label">
+                                        <span>Ocupación general</span>
+
+                                        <strong>
+                                            <t
+                                                t-esc="getPercentage(
+                                                    state.cursos.matriculados,
+                                                    state.cursos.cupos_totales
+                                                )"
+                                            />%
+                                        </strong>
+                                    </div>
+
+                                    <div class="progress-track">
+                                        <div
+                                            class="progress-value"
+                                            t-att-style="
+                                                'width: ' +
+                                                getPercentage(
+                                                    state.cursos.matriculados,
+                                                    state.cursos.cupos_totales
+                                                ) +
+                                                '%;'
+                                            "
+                                        />
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                            <!-- MATRÍCULAS -->
+                            <article class="module-card">
+
+                                <header>
+                                    <div class="module-title">
+                                        <span class="module-icon enrollment-icon">
+                                            <i class="fa fa-graduation-cap"/>
+                                        </span>
+
+                                        <div>
+                                            <h3>Matrículas</h3>
+                                            <small>
+                                                Registro académico
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    <strong
+                                        t-esc="state.matriculas.total"
+                                    />
+                                </header>
+
+                                <div class="module-stats">
+
+                                    <div>
+                                        <span>Borradores</span>
+                                        <strong
+                                            t-esc="
+                                                state.matriculas.borradores
+                                            "
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Pendientes de pago</span>
+                                        <strong
+                                            t-esc="
+                                                state.matriculas
+                                                    .pendientes_pago
+                                            "
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Confirmadas</span>
+                                        <strong
+                                            t-esc="
+                                                state.matriculas.confirmadas
+                                            "
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Canceladas</span>
+                                        <strong
+                                            t-esc="
+                                                state.matriculas.canceladas
+                                            "
+                                        />
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                            <!-- PAGOS -->
+                            <article class="module-card">
+
+                                <header>
+                                    <div class="module-title">
+                                        <span class="module-icon payments-icon">
+                                            <i class="fa fa-money"/>
+                                        </span>
+
+                                        <div>
+                                            <h3>Pagos</h3>
+                                            <small>
+                                                Gestión financiera
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    <strong
+                                        t-esc="formatCurrency(
+                                            state.pagos.ingresos
+                                        )"
+                                    />
+                                </header>
+
+                                <div class="module-stats">
+
+                                    <div>
+                                        <span>Total</span>
+                                        <strong
+                                            t-esc="state.pagos.total"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Pendientes</span>
+                                        <strong
+                                            t-esc="state.pagos.pendientes"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Procesados</span>
+                                        <strong
+                                            t-esc="state.pagos.procesados"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Rechazados</span>
+                                        <strong
+                                            t-esc="state.pagos.rechazados"
+                                        />
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                            <!-- INVENTARIO -->
+                            <article class="module-card">
+
+                                <header>
+                                    <div class="module-title">
+                                        <span class="module-icon stock-icon">
+                                            <i class="fa fa-cubes"/>
+                                        </span>
+
+                                        <div>
+                                            <h3>Inventario</h3>
+                                            <small>
+                                                Materiales educativos
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    <strong
+                                        t-esc="
+                                            state.inventario.materiales
+                                        "
+                                    />
+                                </header>
+
+                                <div class="module-stats">
+
+                                    <div>
+                                        <span>Materiales</span>
+                                        <strong
+                                            t-esc="
+                                                state.inventario.materiales
+                                            "
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Stock total</span>
+                                        <strong
+                                            t-esc="formatNumber(
+                                                state.inventario.stock_total
+                                            )"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Stock crítico</span>
+                                        <strong
+                                            t-esc="
+                                                state.inventario
+                                                    .stock_critico
+                                            "
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Sin stock</span>
+                                        <strong
+                                            t-esc="
+                                                state.inventario.sin_stock
+                                            "
+                                        />
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                            <!-- COMPRAS -->
+                            <article class="module-card">
+
+                                <header>
+                                    <div class="module-title">
+                                        <span class="module-icon purchase-icon">
+                                            <i class="fa fa-shopping-cart"/>
+                                        </span>
+
+                                        <div>
+                                            <h3>Compras</h3>
+                                            <small>
+                                                Abastecimiento
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    <strong
+                                        t-esc="formatCurrency(
+                                            state.compras.monto_total
+                                        )"
+                                    />
+                                </header>
+
+                                <div class="module-stats">
+
+                                    <div>
+                                        <span>Total</span>
+                                        <strong
+                                            t-esc="state.compras.total"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Borradores</span>
+                                        <strong
+                                            t-esc="
+                                                state.compras.borradores
+                                            "
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Por recibir</span>
+                                        <strong
+                                            t-esc="
+                                                state.compras.confirmadas
+                                            "
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <span>Recibidas</span>
+                                        <strong
+                                            t-esc="
+                                                state.compras.recibidas
+                                            "
+                                        />
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ACTIVIDAD RECIENTE -->
+                    <aside class="dashboard-side-column">
+
+                        <article class="dashboard-panel activity-panel">
+
+                            <header class="dashboard-panel-header">
+
+                                <div>
+                                    <span class="panel-eyebrow">
+                                        Últimos movimientos
+                                    </span>
+
+                                    <h2>Actividad reciente</h2>
+                                </div>
+
+                                <i class="fa fa-bell-o"/>
+
+                            </header>
+
+                            <div
+                                t-if="state.actividadReciente.length"
+                                class="activity-list"
+                            >
+
+                                <div
+                                    t-foreach="state.actividadReciente"
+                                    t-as="actividad"
+                                    t-key="
+                                        actividad.tipo +
+                                        '-' +
+                                        actividad.fecha +
+                                        '-' +
+                                        actividad.descripcion
+                                    "
+                                    class="activity-item"
+                                >
+
+                                    <div
+                                        class="activity-icon"
+                                        t-att-class="
+                                            getActivityClass(
+                                                actividad.tipo
+                                            )
+                                        "
+                                    >
+                                        <i
+                                            class="fa"
+                                            t-att-class="
+                                                getActivityIcon(
+                                                    actividad.tipo
+                                                )
+                                            "
+                                        />
+                                    </div>
+
+                                    <div class="activity-content">
+
+                                        <strong
+                                            t-esc="actividad.titulo"
+                                        />
+
+                                        <p
+                                            t-esc="
+                                                actividad.descripcion
+                                            "
+                                        />
+
+                                        <span
+                                            t-esc="formatActivityDate(
+                                                actividad.fecha
+                                            )"
+                                        />
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div
+                                t-else=""
+                                class="activity-empty"
+                            >
+                                <i class="fa fa-inbox"/>
+
+                                <strong>
+                                    Sin actividad reciente
+                                </strong>
+
+                                <span>
+                                    Los nuevos movimientos aparecerán aquí.
+                                </span>
+                            </div>
+
+                        </article>
+
+                    </aside>
+
+                </section>
+
+            </t>
+
+        </div>
+
+    </t>
+
+</templates>

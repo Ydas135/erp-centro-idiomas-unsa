@@ -1,0 +1,480 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo>
+
+    <template
+        id="home_page"
+        name="Centro de Idiomas"
+    >
+        <t t-call="website.layout">
+
+            <t t-set="additional_title">
+                Centro de Idiomas
+            </t>
+
+            <div
+                id="wrap"
+                class="oe_structure idiomas-website"
+            >
+
+                <!-- HERO -->
+                <section class="idiomas-hero">
+                    <div class="container">
+
+                        <div class="row align-items-center">
+
+                            <div class="col-lg-7">
+                                <span class="idiomas-eyebrow">
+                                    Aprende. Conecta. Crece.
+                                </span>
+
+                                <h1 class="idiomas-hero__title">
+                                    Un nuevo idioma puede abrirte
+                                    nuevas oportunidades
+                                </h1>
+
+                                <p class="idiomas-hero__description">
+                                    Aprende idiomas con una metodología
+                                    práctica, docentes especializados y
+                                    programas diseñados para acompañarte
+                                    desde el nivel inicial.
+                                </p>
+
+                                <div class="idiomas-hero__actions">
+                                    <a
+                                        href="#idiomas"
+                                        class="btn btn-primary btn-lg"
+                                    >
+                                        Ver idiomas
+                                    </a>
+
+                                    <a
+                                        href="#contacto"
+                                        class="btn btn-outline-light btn-lg"
+                                    >
+                                        Solicitar información
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-5">
+                                <div class="idiomas-hero__card">
+
+                                    <span class="idiomas-hero__card-icon">
+                                        <i class="fa fa-graduation-cap"/>
+                                    </span>
+
+                                    <strong>
+                                        Formación para tu futuro
+                                    </strong>
+
+                                    <p>
+                                        Modalidades flexibles, diferentes
+                                        niveles y acompañamiento durante
+                                        todo tu aprendizaje.
+                                    </p>
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+                <!-- BENEFICIOS -->
+                <section class="idiomas-section">
+                    <div class="container">
+
+                        <div class="idiomas-section__heading">
+                            <span class="idiomas-eyebrow">
+                                ¿Por qué estudiar con nosotros?
+                            </span>
+
+                            <h2>
+                                Una experiencia de aprendizaje completa
+                            </h2>
+                        </div>
+
+                        <div class="row g-4">
+
+                            <div class="col-md-4">
+                                <article class="idiomas-feature-card">
+                                    <i class="fa fa-users"/>
+
+                                    <h3>
+                                        Docentes especializados
+                                    </h3>
+
+                                    <p>
+                                        Profesionales preparados para
+                                        acompañarte en cada nivel.
+                                    </p>
+                                </article>
+                            </div>
+
+                            <div class="col-md-4">
+                                <article class="idiomas-feature-card">
+                                    <i class="fa fa-comments"/>
+
+                                    <h3>
+                                        Metodología comunicativa
+                                    </h3>
+
+                                    <p>
+                                        Aprende mediante situaciones
+                                        prácticas y comunicación real.
+                                    </p>
+                                </article>
+                            </div>
+
+                            <div class="col-md-4">
+                                <article class="idiomas-feature-card">
+                                    <i class="fa fa-calendar-check-o"/>
+
+                                    <h3>
+                                        Horarios flexibles
+                                    </h3>
+
+                                    <p>
+                                        Alternativas presenciales y
+                                        virtuales adaptadas a tus horarios.
+                                    </p>
+                                </article>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+                <!-- IDIOMAS -->
+                <section
+                    id="idiomas"
+                    class="
+                        idiomas-section
+                        idiomas-section--muted
+                    "
+                >
+                    <div class="container">
+
+                        <div class="idiomas-section__heading">
+                            <span class="idiomas-eyebrow">
+                                Nuestra oferta
+                            </span>
+
+                            <h2>
+                                Elige el idioma para tu próximo objetivo
+                            </h2>
+
+                            <p>
+                                Programas progresivos para estudiantes,
+                                profesionales y público general.
+                            </p>
+                        </div>
+
+                        <div class="row g-4">
+
+                            <div
+                                class="col-lg-4"
+                                t-foreach="idiomas"
+                                t-as="idioma"
+                                t-key="idioma['codigo']"
+                            >
+                                <article class="idiomas-course-card">
+
+                                    <span
+                                        class="idiomas-course-card__code"
+                                        t-esc="idioma['codigo']"
+                                    />
+
+                                    <h3
+                                        t-esc="idioma['nombre']"
+                                    />
+
+                                    <p
+                                        t-esc="idioma['descripcion']"
+                                    />
+
+                                    <a href="#contacto">
+                                        Solicitar información
+
+                                        <i
+                                            class="
+                                                fa
+                                                fa-arrow-right
+                                                ms-1
+                                            "
+                                        />
+                                    </a>
+
+                                </article>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MODALIDADES -->
+                <section class="idiomas-section">
+                    <div class="container">
+
+                        <div class="row align-items-center g-5">
+
+                            <div class="col-lg-6">
+                                <span class="idiomas-eyebrow">
+                                    Modalidades
+                                </span>
+
+                                <h2>
+                                    Aprende desde donde te resulte mejor
+                                </h2>
+
+                                <p>
+                                    Elige una experiencia presencial,
+                                    virtual o combinada de acuerdo con
+                                    tus objetivos y disponibilidad.
+                                </p>
+                            </div>
+
+                            <div class="col-lg-6">
+                                <div class="idiomas-mode-list">
+
+                                    <div class="idiomas-mode-item">
+                                        <i class="fa fa-building"/>
+
+                                        <div>
+                                            <strong>
+                                                Presencial
+                                            </strong>
+
+                                            <p>
+                                                Clases en ambientes
+                                                preparados para aprender.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div class="idiomas-mode-item">
+                                        <i class="fa fa-laptop"/>
+
+                                        <div>
+                                            <strong>
+                                                Virtual
+                                            </strong>
+
+                                            <p>
+                                                Aprende en vivo desde
+                                                cualquier ubicación.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div class="idiomas-mode-item">
+                                        <i class="fa fa-random"/>
+
+                                        <div>
+                                            <strong>
+                                                Semipresencial
+                                            </strong>
+
+                                            <p>
+                                                Combina sesiones virtuales
+                                                y actividades presenciales.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CONTACTO -->
+                <section
+                    id="contacto"
+                    class="
+                        idiomas-section
+                        idiomas-contact
+                    "
+                >
+                    <div class="container">
+
+                        <div class="row g-5">
+
+                            <div class="col-lg-5">
+                                <span class="idiomas-eyebrow">
+                                    Contáctanos
+                                </span>
+
+                                <h2>
+                                    Empieza tu aprendizaje hoy
+                                </h2>
+
+                                <p>
+                                    Déjanos tus datos y nuestro equipo
+                                    te brindará información sobre niveles,
+                                    horarios y modalidades disponibles.
+                                </p>
+                            </div>
+
+                            <div class="col-lg-7">
+
+                                <div
+                                    t-if="
+                                        request.params.get('contacto')
+                                        == 'exito'
+                                    "
+                                    class="alert alert-success"
+                                >
+                                    Recibimos tus datos correctamente.
+                                    Nos comunicaremos contigo.
+                                </div>
+
+                                <div
+                                    t-if="
+                                        request.params.get('contacto')
+                                        == 'error'
+                                    "
+                                    class="alert alert-danger"
+                                >
+                                    Ingresa tu nombre y correo electrónico.
+                                </div>
+
+                                <form
+                                    action="/centro-idiomas/contacto"
+                                    method="post"
+                                    class="idiomas-contact-form"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        t-att-value="
+                                            request.csrf_token()
+                                        "
+                                    />
+
+                                    <div class="row g-3">
+
+                                        <div class="col-md-6">
+                                            <label
+                                                for="contact_name"
+                                                class="form-label"
+                                            >
+                                                Nombre completo
+                                            </label>
+
+                                            <input
+                                                id="contact_name"
+                                                type="text"
+                                                name="nombre"
+                                                class="form-control"
+                                                required="required"
+                                            />
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label
+                                                for="contact_email"
+                                                class="form-label"
+                                            >
+                                                Correo electrónico
+                                            </label>
+
+                                            <input
+                                                id="contact_email"
+                                                type="email"
+                                                name="correo"
+                                                class="form-control"
+                                                required="required"
+                                            />
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label
+                                                for="contact_phone"
+                                                class="form-label"
+                                            >
+                                                Teléfono
+                                            </label>
+
+                                            <input
+                                                id="contact_phone"
+                                                type="tel"
+                                                name="telefono"
+                                                class="form-control"
+                                            />
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label
+                                                for="contact_language"
+                                                class="form-label"
+                                            >
+                                                Idioma de interés
+                                            </label>
+
+                                            <select
+                                                id="contact_language"
+                                                name="idioma"
+                                                class="form-select"
+                                            >
+                                                <option value="">
+                                                    Seleccionar
+                                                </option>
+                                                <option value="ingles">
+                                                    Inglés
+                                                </option>
+                                                <option value="frances">
+                                                    Francés
+                                                </option>
+                                                <option value="portugues">
+                                                    Portugués
+                                                </option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <label
+                                                for="contact_message"
+                                                class="form-label"
+                                            >
+                                                Mensaje
+                                            </label>
+
+                                            <textarea
+                                                id="contact_message"
+                                                name="mensaje"
+                                                class="form-control"
+                                                rows="4"
+                                            />
+                                        </div>
+
+                                        <div class="col-12">
+                                            <button
+                                                type="submit"
+                                                class="
+                                                    btn
+                                                    btn-primary
+                                                    btn-lg
+                                                "
+                                            >
+                                                Solicitar información
+                                            </button>
+                                        </div>
+
+                                    </div>
+                                </form>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+        </t>
+    </template>
+
+</odoo>

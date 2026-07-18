@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_idiomas_curso_user,idiomas.curso user,model_idiomas_curso,base.group_user,1,1,1,1
+access_idiomas_matricula_user,idiomas.matricula user,model_idiomas_matricula,base.group_user,1,1,1,0
+access_idiomas_pago_user,idiomas.pago usuario,model_idiomas_pago,base.group_user,1,1,1,1

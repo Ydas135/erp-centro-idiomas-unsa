@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <menuitem
+        id="menu_idiomas_academico_root"
+        name="Centro de Idiomas"
+        action="action_idiomas_academico_app"
+        sequence="10"
+    />
+</odoo>

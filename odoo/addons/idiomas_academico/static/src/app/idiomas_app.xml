@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="idiomas_academico.IdiomasApp">
+
+        <div
+            class="ia-app"
+            t-att-class="{
+                'ia-app--sidebar-collapsed': state.sidebarCollapsed
+            }"
+        >
+            <!-- Barra lateral -->
+            <aside class="ia-sidebar">
+
+                <div class="ia-sidebar__brand">
+                    <div class="ia-sidebar__logo">
+                        CI
+                    </div>
+
+                    <div
+                        class="ia-sidebar__brand-text"
+                        t-if="!state.sidebarCollapsed"
+                    >
+                        <strong>Centro de Idiomas</strong>
+                        <span>Gestión administrativa</span>
+                    </div>
+                </div>
+
+                <nav class="ia-sidebar__navigation">
+                    <button
+                        t-foreach="pages"
+                        t-as="page"
+                        t-key="page.key"
+                        type="button"
+                        class="ia-nav-item"
+                        t-att-class="{
+                            'ia-nav-item--active':
+                                state.currentPage === page.key
+                        }"
+                        t-on-click="() => this.navigate(page.key)"
+                        t-att-title="page.label"
+                    >
+                        <span class="ia-nav-item__icon">
+                            <t t-esc="page.icon"/>
+                        </span>
+
+                        <span
+                            class="ia-nav-item__label"
+                            t-if="!state.sidebarCollapsed"
+                        >
+                            <t t-esc="page.label"/>
+                        </span>
+                    </button>
+                </nav>
+
+                <div class="ia-sidebar__footer">
+                    <button
+                        type="button"
+                        class="ia-collapse-button"
+                        t-on-click="toggleSidebar"
+                        title="Contraer o expandir menú"
+                    >
+                        <span t-if="state.sidebarCollapsed">
+                            →
+                        </span>
+
+                        <span t-else="">
+                            ← Contraer
+                        </span>
+                    </button>
+                </div>
+
+            </aside>
+
+            <!-- Zona principal -->
+            <main class="ia-main">
+
+                <header class="ia-topbar">
+                    <div>
+                        <h1 class="ia-topbar__title">
+                            <t t-esc="currentPage.label"/>
+                        </h1>
+
+                        <p class="ia-topbar__description">
+                            <t t-esc="currentPage.description"/>
+                        </p>
+                    </div>
+
+                    <div class="ia-topbar__status">
+                        <span class="ia-status-dot"/>
+                        Sistema operativo
+                    </div>
+                </header>
+
+                <section class="ia-content">
+
+                    <!-- Dashboard real -->
+                    <t t-if="state.currentPage === 'dashboard'">
+                        <DashboardPage/>
+                    </t>
+
+                    <!-- Admisiones / CRM -->
+                    <t t-elif="state.currentPage === 'admisiones'">
+                        <AdmisionesPage/>
+                    </t>
+
+                    <!-- Cursos -->
+                    <t t-elif="state.currentPage === 'cursos'">
+                        <CursosPage/>
+                    </t>
+
+                    <!-- Matrículas -->
+                    <t t-elif="state.currentPage === 'matriculas'">
+                        <MatriculasPage/>
+                    </t>
+
+                    <!-- Operaciones / Pagos -->
+                    <t t-elif="state.currentPage === 'operaciones'">
+                        <OperacionesPage/>
+                    </t>
+
+                    <!-- Inventario -->
+                    <t t-elif="state.currentPage === 'inventario'">
+                        <InventoryDashboard/>
+                    </t>
+
+                    <!-- Compras -->
+                    <t t-elif="state.currentPage === 'compras'">
+                        <ComprasPage/>
+                    </t>
+
+                    <t t-elif="state.currentPage === 'gerencia'">
+                        <GerenciaPage
+                            onNavigate.bind="navigate"
+                        />
+                    </t>
+
+                    <!-- Secciones todavía no implementadas -->
+                    <t t-else="">
+                        <div class="ia-empty-state">
+
+                            <div class="ia-empty-state__icon">
+                                <t t-esc="currentPage.icon"/>
+                            </div>
+
+                            <h2>
+                                Módulo de
+                                <t t-esc="currentPage.label"/>
+                            </h2>
+
+                            <p>
+                                Esta sección está preparada para su
+                                implementación en el sprint correspondiente.
+                            </p>
+
+                            <span class="ia-empty-state__badge">
+                                Próximamente
+                            </span>
+
+                        </div>
+                    </t>
+
+                </section>
+
+            </main>
+        </div>
+
+    </t>
+
+</templates>

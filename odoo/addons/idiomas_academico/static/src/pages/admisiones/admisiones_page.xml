@@ -1,0 +1,843 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="idiomas_academico.AdmisionesPage">
+
+        <section class="ia-admissions-page">
+
+            <div class="ia-module-header">
+                <div>
+                    <span class="ia-eyebrow">
+                        PROCESO COMERCIAL
+                    </span>
+
+                    <h2>Admisiones</h2>
+
+                    <p>
+                        Registra interesados, realiza seguimiento
+                        y conviértelos en estudiantes.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    class="ia-button ia-button--primary"
+                    t-on-click="openCreateForm"
+                >
+                    ＋ Nuevo interesado
+                </button>
+            </div>
+
+            <div class="ia-course-stats">
+
+                <article class="ia-mini-stat">
+                    <span>Total interesados</span>
+                    <strong t-esc="totalInteresados"/>
+                </article>
+
+                <article class="ia-mini-stat">
+                    <span>Nuevos</span>
+                    <strong t-esc="nuevosCount"/>
+                </article>
+
+                <article class="ia-mini-stat">
+                    <span>En seguimiento</span>
+                    <strong t-esc="seguimientoCount"/>
+                </article>
+
+                <article class="ia-mini-stat">
+                    <span>Convertidos</span>
+                    <strong t-esc="convertidosCount"/>
+                </article>
+
+            </div>
+
+            <div class="ia-toolbar">
+
+                <div class="ia-search-box">
+                    <span>⌕</span>
+
+                    <input
+                        type="search"
+                        placeholder="Buscar por nombre, correo, teléfono o idioma..."
+                        t-model="state.searchTerm"
+                    />
+                </div>
+
+                <select
+                    class="ia-filter-select"
+                    t-model="state.estadoFilter"
+                >
+                    <option value="todos">
+                        Todos los estados
+                    </option>
+
+                    <option value="nuevo">
+                        Nuevos
+                    </option>
+
+                    <option value="contactado">
+                        Contactados
+                    </option>
+
+                    <option value="seguimiento">
+                        En seguimiento
+                    </option>
+
+                    <option value="convertido">
+                        Convertidos
+                    </option>
+
+                    <option value="perdido">
+                        Perdidos
+                    </option>
+                </select>
+
+                <button
+                    type="button"
+                    class="ia-button ia-button--secondary"
+                    t-on-click="loadInteresados"
+                >
+                    ↻ Actualizar
+                </button>
+
+            </div>
+
+            <div
+                class="ia-loading-state"
+                t-if="state.loading"
+            >
+                <div class="ia-spinner"/>
+                <span>Cargando interesados...</span>
+            </div>
+
+            <div
+                class="ia-table-card"
+                t-elif="filteredInteresados.length"
+            >
+
+                <div class="ia-table-wrapper">
+
+                    <table class="ia-data-table">
+
+                        <thead>
+                            <tr>
+                                <th>Interesado</th>
+                                <th>Contacto</th>
+                                <th>Interés académico</th>
+                                <th>Horario</th>
+                                <th>Seguimiento</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr
+                                t-foreach="filteredInteresados"
+                                t-as="lead"
+                                t-key="lead.id"
+                            >
+
+                                <td>
+                                    <div class="ia-course-name">
+
+                                        <strong
+                                            t-esc="
+                                                lead.contact_name
+                                                || lead.name
+                                            "
+                                        />
+
+                                        <span>
+                                            <t
+                                                t-esc="
+                                                    getSelectionLabel(
+                                                        'captacion',
+                                                        lead.medio_captacion
+                                                    )
+                                                "
+                                            />
+                                        </span>
+
+                                        <small
+                                            t-if="
+                                                lead.estudiante_id
+                                            "
+                                        >
+                                            Estudiante:
+                                            <t
+                                                t-esc="
+                                                    getStudentName(
+                                                        lead.estudiante_id
+                                                    )
+                                                "
+                                            />
+                                        </small>
+
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="ia-contact-info">
+
+                                        <span
+                                            t-if="lead.email_from"
+                                            t-esc="lead.email_from"
+                                        />
+
+                                        <span
+                                            t-if="lead.phone"
+                                            t-esc="lead.phone"
+                                        />
+
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="ia-course-name">
+
+                                        <strong>
+                                            <t
+                                                t-esc="
+                                                    getSelectionLabel(
+                                                        'idioma',
+                                                        lead.idioma_interes
+                                                    )
+                                                "
+                                            />
+
+                                            ·
+
+                                            <t
+                                                t-esc="
+                                                    getSelectionLabel(
+                                                        'nivel',
+                                                        lead.nivel_interes
+                                                    )
+                                                "
+                                            />
+                                        </strong>
+
+                                        <span
+                                            t-esc="
+                                                getSelectionLabel(
+                                                    'modalidad',
+                                                    lead.modalidad_interes
+                                                )
+                                            "
+                                        />
+
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <t
+                                        t-esc="
+                                            getSelectionLabel(
+                                                'horario',
+                                                lead.horario_preferido
+                                            )
+                                        "
+                                    />
+                                </td>
+
+                                <td>
+                                    <div class="ia-date-range">
+
+                                        <span
+                                            t-if="
+                                                lead.proxima_fecha_seguimiento
+                                            "
+                                            t-esc="
+                                                lead.proxima_fecha_seguimiento
+                                            "
+                                        />
+
+                                        <span t-else="">
+                                            Sin programar
+                                        </span>
+
+                                        <small
+                                            t-if="
+                                                lead.fecha_primer_contacto
+                                            "
+                                        >
+                                            Contactado:
+                                            <t
+                                                t-esc="
+                                                    lead.fecha_primer_contacto
+                                                "
+                                            />
+                                        </small>
+
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span
+                                        t-att-class="
+                                            getStatusClass(
+                                                lead.estado_admision
+                                            )
+                                        "
+                                    >
+                                        <t
+                                            t-esc="
+                                                getSelectionLabel(
+                                                    'estado',
+                                                    lead.estado_admision
+                                                )
+                                            "
+                                        />
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="ia-row-actions">
+
+                                        <button
+                                            t-if="
+                                                lead.estado_admision
+                                                !== 'convertido'
+                                            "
+                                            type="button"
+                                            class="ia-icon-button"
+                                            title="Editar"
+                                            t-on-click="
+                                                () =>
+                                                    this.openEditForm(
+                                                        lead
+                                                    )
+                                            "
+                                        >
+                                            ✎
+                                        </button>
+
+                                        <button
+                                            t-if="
+                                                lead.estado_admision
+                                                === 'nuevo'
+                                            "
+                                            type="button"
+                                            class="ia-action-link"
+                                            t-on-click="
+                                                () =>
+                                                    this.markContacted(
+                                                        lead
+                                                    )
+                                            "
+                                        >
+                                            Contactar
+                                        </button>
+
+                                        <button
+                                            t-if="
+                                                lead.estado_admision
+                                                === 'nuevo'
+                                                ||
+                                                lead.estado_admision
+                                                === 'contactado'
+                                            "
+                                            type="button"
+                                            class="ia-action-link"
+                                            t-on-click="
+                                                () =>
+                                                    this.startFollowUp(
+                                                        lead
+                                                    )
+                                            "
+                                        >
+                                            Seguimiento
+                                        </button>
+
+                                        <button
+                                            t-if="
+                                                lead.estado_admision
+                                                === 'contactado'
+                                                ||
+                                                lead.estado_admision
+                                                === 'seguimiento'
+                                            "
+                                            type="button"
+                                            class="ia-action-link"
+                                            t-on-click="
+                                                () =>
+                                                    this.convertStudent(
+                                                        lead
+                                                    )
+                                            "
+                                        >
+                                            Convertir
+                                        </button>
+
+                                        <button
+                                            t-if="
+                                                lead.estado_admision
+                                                !== 'convertido'
+                                                &amp;&amp;
+                                                lead.estado_admision
+                                                !== 'perdido'
+                                            "
+                                            type="button"
+                                            class="
+                                                ia-action-link
+                                                ia-action-link--danger
+                                            "
+                                            t-on-click="
+                                                () =>
+                                                    this.markLost(
+                                                        lead
+                                                    )
+                                            "
+                                        >
+                                            Perdido
+                                        </button>
+
+                                        <button
+                                            t-if="
+                                                lead.estado_admision
+                                                === 'perdido'
+                                            "
+                                            type="button"
+                                            class="ia-action-link"
+                                            t-on-click="
+                                                () =>
+                                                    this.reactivateLead(
+                                                        lead
+                                                    )
+                                            "
+                                        >
+                                            Reactivar
+                                        </button>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            <div
+                class="ia-empty-state"
+                t-else=""
+            >
+
+                <div class="ia-empty-state__icon">
+                    👥
+                </div>
+
+                <h2>No hay interesados registrados</h2>
+
+                <p>
+                    Registra el primer interesado
+                    del proceso de admisión.
+                </p>
+
+                <button
+                    type="button"
+                    class="ia-button ia-button--primary"
+                    t-on-click="openCreateForm"
+                >
+                    Registrar interesado
+                </button>
+
+            </div>
+
+            <div
+                class="ia-modal-backdrop"
+                t-if="state.showForm"
+                t-on-click.self="closeForm"
+            >
+
+                <div class="ia-modal ia-modal--large">
+
+                    <header class="ia-modal__header">
+
+                        <div>
+                            <span class="ia-eyebrow">
+                                ADMISIONES
+                            </span>
+
+                            <h3
+                                t-if="
+                                    state.formMode === 'create'
+                                "
+                            >
+                                Registrar interesado
+                            </h3>
+
+                            <h3 t-else="">
+                                Editar interesado
+                            </h3>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="ia-modal__close"
+                            t-on-click="closeForm"
+                        >
+                            ×
+                        </button>
+
+                    </header>
+
+                    <div class="ia-modal__body">
+
+                        <p class="ia-form-help">
+                            Registra la información básica
+                            y el interés académico del prospecto.
+                        </p>
+
+                        <div class="ia-form-grid">
+
+                            <label class="
+                                ia-form-field
+                                ia-form-field--wide
+                            ">
+                                <span>Nombre completo *</span>
+
+                                <input
+                                    type="text"
+                                    placeholder="Ej. María Torres"
+                                    t-att-value="
+                                        state.form.contact_name
+                                    "
+                                    t-on-input="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'contact_name',
+                                                event
+                                            )
+                                    "
+                                />
+                            </label>
+
+                            <label class="ia-form-field">
+                                <span>Correo electrónico</span>
+
+                                <input
+                                    type="email"
+                                    placeholder="correo@ejemplo.com"
+                                    t-att-value="
+                                        state.form.email_from
+                                    "
+                                    t-on-input="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'email_from',
+                                                event
+                                            )
+                                    "
+                                />
+                            </label>
+
+                            <label class="ia-form-field">
+                                <span>Teléfono</span>
+
+                                <input
+                                    type="tel"
+                                    placeholder="987654321"
+                                    t-att-value="
+                                        state.form.phone
+                                    "
+                                    t-on-input="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'phone',
+                                                event
+                                            )
+                                    "
+                                />
+                            </label>
+
+                            <label class="ia-form-field">
+                                <span>Idioma de interés *</span>
+
+                                <select
+                                    t-att-value="
+                                        state.form.idioma_interes
+                                    "
+                                    t-on-change="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'idioma_interes',
+                                                event
+                                            )
+                                    "
+                                >
+                                    <option value="ingles">
+                                        Inglés
+                                    </option>
+                                    <option value="frances">
+                                        Francés
+                                    </option>
+                                    <option value="portugues">
+                                        Portugués
+                                    </option>
+                                    <option value="italiano">
+                                        Italiano
+                                    </option>
+                                    <option value="aleman">
+                                        Alemán
+                                    </option>
+                                    <option value="quechua">
+                                        Quechua
+                                    </option>
+                                </select>
+                            </label>
+
+                            <label class="ia-form-field">
+                                <span>Nivel *</span>
+
+                                <select
+                                    t-att-value="
+                                        state.form.nivel_interes
+                                    "
+                                    t-on-change="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'nivel_interes',
+                                                event
+                                            )
+                                    "
+                                >
+                                    <option value="basico">
+                                        Básico
+                                    </option>
+                                    <option value="intermedio">
+                                        Intermedio
+                                    </option>
+                                    <option value="avanzado">
+                                        Avanzado
+                                    </option>
+                                    <option value="conversacion">
+                                        Conversación
+                                    </option>
+                                    <option value="preparacion">
+                                        Preparación internacional
+                                    </option>
+                                </select>
+                            </label>
+
+                            <label class="ia-form-field">
+                                <span>Modalidad *</span>
+
+                                <select
+                                    t-att-value="
+                                        state.form.modalidad_interes
+                                    "
+                                    t-on-change="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'modalidad_interes',
+                                                event
+                                            )
+                                    "
+                                >
+                                    <option value="presencial">
+                                        Presencial
+                                    </option>
+                                    <option value="virtual">
+                                        Virtual
+                                    </option>
+                                    <option value="hibrida">
+                                        Híbrida
+                                    </option>
+                                </select>
+                            </label>
+
+                            <label class="
+                                ia-form-field
+                                ia-form-field--wide
+                            ">
+                                <span>Horario preferido *</span>
+
+                                <select
+                                    t-att-value="
+                                        state.form.horario_preferido
+                                    "
+                                    t-on-change="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'horario_preferido',
+                                                event
+                                            )
+                                    "
+                                >
+                                    <option value="lmv_0800_1000">
+                                        Lunes, miércoles y viernes
+                                        — 08:00 a 10:00
+                                    </option>
+
+                                    <option value="lmv_1800_2000">
+                                        Lunes, miércoles y viernes
+                                        — 18:00 a 20:00
+                                    </option>
+
+                                    <option value="mj_0800_1100">
+                                        Martes y jueves
+                                        — 08:00 a 11:00
+                                    </option>
+
+                                    <option value="mj_1800_2100">
+                                        Martes y jueves
+                                        — 18:00 a 21:00
+                                    </option>
+
+                                    <option value="sab_0800_1200">
+                                        Sábados
+                                        — 08:00 a 12:00
+                                    </option>
+
+                                    <option value="sab_1400_1800">
+                                        Sábados
+                                        — 14:00 a 18:00
+                                    </option>
+                                </select>
+                            </label>
+
+                            <label class="ia-form-field">
+                                <span>Medio de captación *</span>
+
+                                <select
+                                    t-att-value="
+                                        state.form.medio_captacion
+                                    "
+                                    t-on-change="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'medio_captacion',
+                                                event
+                                            )
+                                    "
+                                >
+                                    <option value="redes_sociales">
+                                        Redes sociales
+                                    </option>
+                                    <option value="pagina_web">
+                                        Página web
+                                    </option>
+                                    <option value="referido">
+                                        Recomendación
+                                    </option>
+                                    <option value="evento">
+                                        Evento o feria
+                                    </option>
+                                    <option value="presencial">
+                                        Visita presencial
+                                    </option>
+                                    <option value="telefono">
+                                        Llamada telefónica
+                                    </option>
+                                    <option value="otro">
+                                        Otro
+                                    </option>
+                                </select>
+                            </label>
+
+                            <label class="ia-form-field">
+                                <span>Próximo seguimiento</span>
+
+                                <input
+                                    type="date"
+                                    t-att-min="getToday()"
+                                    t-att-value="
+                                        state.form
+                                            .proxima_fecha_seguimiento
+                                    "
+                                    t-on-input="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'proxima_fecha_seguimiento',
+                                                event
+                                            )
+                                    "
+                                />
+                            </label>
+
+                            <label class="
+                                ia-form-field
+                                ia-form-field--full
+                            ">
+                                <span>Observaciones</span>
+
+                                <textarea
+                                    rows="3"
+                                    placeholder="Necesidades, dudas o comentarios del interesado"
+                                    t-att-value="
+                                        state.form
+                                            .observaciones_admision
+                                    "
+                                    t-on-input="
+                                        (event) =>
+                                            this.updateFormField(
+                                                'observaciones_admision',
+                                                event
+                                            )
+                                    "
+                                />
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                    <footer class="ia-modal__footer">
+
+                        <button
+                            type="button"
+                            class="
+                                ia-button
+                                ia-button--secondary
+                            "
+                            t-on-click="closeForm"
+                            t-att-disabled="state.saving"
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="button"
+                            class="
+                                ia-button
+                                ia-button--primary
+                            "
+                            t-on-click="saveInteresado"
+                            t-att-disabled="state.saving"
+                        >
+                            <t t-if="state.saving">
+                                Guardando...
+                            </t>
+
+                            <t
+                                t-elif="
+                                    state.formMode === 'create'
+                                "
+                            >
+                                Registrar interesado
+                            </t>
+
+                            <t t-else="">
+                                Guardar cambios
+                            </t>
+                        </button>
+
+                    </footer>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </t>
+
+</templates>

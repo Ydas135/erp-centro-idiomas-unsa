@@ -1,0 +1,1206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<templates xml:space="preserve">
+
+    <t t-name="idiomas_academico.OperacionesPage">
+
+        <section class="ia-operations-page">
+
+            <div class="ia-operations-header">
+
+                <div>
+                    <span class="ia-operations-eyebrow">
+                        GESTIÓN ACADÉMICA
+                    </span>
+
+                    <h2>Operaciones</h2>
+
+                    <p>
+                        Asigna docentes y controla la ejecución
+                        de los cursos del centro de idiomas.
+                    </p>
+                </div>
+
+                <div class="ia-operations-header__actions">
+
+                    <button
+                        type="button"
+                        class="
+                            ia-button
+                            ia-button--secondary
+                        "
+                        t-on-click="refreshData"
+                    >
+                        ↻ Actualizar
+                    </button>
+
+                    <button
+                        type="button"
+                        class="
+                            ia-button
+                            ia-button--primary
+                        "
+                        t-on-click="openTeacherModal"
+                    >
+                        ＋ Registrar docente
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="ia-operation-stats">
+
+                <article class="ia-operation-stat">
+                    <span>Cursos activos</span>
+                    <strong t-esc="totalCourses"/>
+                    <small>
+                        Oferta académica registrada
+                    </small>
+                </article>
+
+                <article class="ia-operation-stat">
+                    <span>Sin docente</span>
+                    <strong t-esc="unassignedCourses"/>
+                    <small>
+                        Requieren asignación
+                    </small>
+                </article>
+
+                <article class="ia-operation-stat">
+                    <span>En ejecución</span>
+                    <strong t-esc="runningCourses"/>
+                    <small>
+                        Cursos actualmente activos
+                    </small>
+                </article>
+
+                <article class="ia-operation-stat">
+                    <span>Alumnos habilitados</span>
+
+                    <strong t-esc="totalConfirmedStudents"/>
+
+                    <small>
+                        Matrículas con pago validado
+                    </small>
+                </article>
+
+            </div>
+
+            <div
+                class="ia-operations-loading"
+                t-if="state.loading"
+            >
+                <div class="ia-spinner"/>
+                <span>Cargando operaciones...</span>
+            </div>
+
+            <t t-else="">
+
+                <div class="ia-operations-panel">
+
+                    <div class="ia-operations-panel__header">
+
+                        <div>
+                            <span class="ia-operations-eyebrow">
+                                PLANIFICACIÓN
+                            </span>
+
+                            <h3>Cursos y asignaciones</h3>
+                        </div>
+
+                        <div class="ia-operations-filters">
+
+                            <input
+                                type="search"
+                                placeholder="Buscar curso o docente..."
+                                t-model="state.courseSearch"
+                            />
+
+                            <select
+                                t-model="
+                                    state.courseStateFilter
+                                "
+                            >
+                                <option value="todos">
+                                    Todos los estados
+                                </option>
+
+                                <option value="borrador">
+                                    Borrador
+                                </option>
+
+                                <option value="abierto">
+                                    Inscripciones abiertas
+                                </option>
+
+                                <option value="completo">
+                                    Cupo completo
+                                </option>
+
+                                <option value="ejecucion">
+                                    En ejecución
+                                </option>
+
+                                <option value="finalizado">
+                                    Finalizado
+                                </option>
+
+                                <option value="cancelado">
+                                    Cancelado
+                                </option>
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <div
+                        class="ia-operation-course-grid"
+                        t-if="filteredCourses.length"
+                    >
+
+                        <article
+                            class="ia-operation-course-card"
+                            t-foreach="filteredCourses"
+                            t-as="course"
+                            t-key="course.id"
+                        >
+
+                            <div
+                                class="
+                                    ia-operation-course-card__top
+                                "
+                            >
+                                <div>
+                                    <span
+                                        class="
+                                            ia-operation-course-card__code
+                                        "
+                                        t-esc="course.codigo"
+                                    />
+
+                                    <h4 t-esc="course.nombre"/>
+                                </div>
+
+                                <span
+                                    t-att-class="
+                                        getStatusClass(
+                                            course.estado
+                                        )
+                                    "
+                                >
+                                    <t
+                                        t-esc="
+                                            getSelectionLabel(
+                                                'estado',
+                                                course.estado
+                                            )
+                                        "
+                                    />
+                                </span>
+                            </div>
+
+                            <div
+                                class="
+                                    ia-operation-course-card__details
+                                "
+                            >
+                                <div>
+                                    <span>Horario</span>
+
+                                    <strong
+                                        t-esc="
+                                            getSelectionLabel(
+                                                'horario',
+                                                course.horario
+                                            )
+                                        "
+                                    />
+                                </div>
+
+                                <div>
+                                    <span>Periodo</span>
+
+                                    <strong>
+                                        <t
+                                            t-esc="
+                                                course.fecha_inicio
+                                            "
+                                        />
+
+                                        —
+
+                                        <t
+                                            t-esc="
+                                                course.fecha_fin
+                                            "
+                                        />
+                                    </strong>
+                                </div>
+
+                                <div class="ia-operation-course-teacher">
+                                    <span>Docente responsable</span>
+                                    <t t-if="course.docente">
+                                        <strong
+                                            t-esc="course.docente.nombre"
+                                        />
+                                        <small
+                                            t-if="course.docente.codigo"
+                                            t-esc="course.docente.codigo"
+                                        />
+                                    </t>
+                                    <t t-else="">
+                                        <strong class="ia-operation-unassigned">
+                                            Pendiente de asignación
+                                        </strong>
+                                    </t>
+                                </div>
+                                <div>
+                                    <span>Matriculados</span>
+
+                                    <strong>
+                                        <t
+                                            t-esc="
+                                                course.cantidad_matriculados
+                                            "
+                                        />
+
+                                        de
+
+                                        <t
+                                            t-esc="
+                                                course.capacidad_maxima
+                                            "
+                                        />
+                                    </strong>
+                                </div>
+                            </div>
+
+                            <div
+                                class="
+                                    ia-operation-progress
+                                "
+                            >
+                                <div
+                                    class="
+                                        ia-operation-progress__header
+                                    "
+                                >
+                                    <span>Ocupación</span>
+
+                                    <strong>
+                                        <t
+                                            t-esc="
+                                                course.cupos_disponibles
+                                            "
+                                        />
+
+                                        cupos disponibles
+                                    </strong>
+                                </div>
+
+                                <div
+                                    class="
+                                        ia-operation-progress__track
+                                    "
+                                >
+                                    <div
+                                        class="
+                                            ia-operation-progress__bar
+                                        "
+                                        t-att-style="
+                                            'width: '
+                                            + getOccupationPercentage(course)
+                                            + '%'
+                                        "
+                                    />
+                                </div>
+                            </div>
+
+                            <div class="ia-operation-enrollments">
+                                <div class="ia-operation-enrollments__header">
+                                    <div>
+                                        <span class="ia-operation-enrollments__eyebrow">
+                                            ALUMNOS HABILITADOS
+                                        </span>
+
+                                        <strong>
+                                            <t
+                                                t-esc="
+                                                    course.cantidad_matriculados
+                                                "
+                                            />
+
+                                            alumnos con matrícula confirmada
+                                        </strong>
+                                    </div>
+
+                                    <span class="ia-operation-enrollments__badge">
+                                        Pago validado
+                                    </span>
+
+                                </div>
+
+                                <div
+                                    class="ia-operation-student-list"
+                                    t-if="getCourseStudents(course).length"
+                                >
+
+                                    <article
+                                        class="ia-operation-student"
+                                        t-foreach="
+                                            getVisibleCourseStudents(course)
+                                        "
+                                        t-as="student"
+                                        t-key="
+                                            student.matricula_id
+                                            || student.alumno_id
+                                            || student_index
+                                        "
+                                    >
+
+                                        <div class="ia-operation-student__avatar">
+                                            <t
+                                                t-esc="
+                                                    getStudentInitial(student)
+                                                "
+                                            />
+                                        </div>
+
+                                        <div class="ia-operation-student__information">
+
+                                            <strong
+                                                t-esc="student.nombre"
+                                            />
+
+                                            <small
+                                                t-if="student.correo"
+                                                t-esc="student.correo"
+                                            />
+
+                                            <small
+                                                t-elif="student.documento"
+                                            >
+                                                Documento:
+                                                <t
+                                                    t-esc="student.documento"
+                                                />
+                                            </small>
+
+                                            <small t-else="">
+                                                Matrícula confirmada
+                                            </small>
+
+                                        </div>
+
+                                        <span class="ia-operation-student__status">
+                                            Habilitado
+                                        </span>
+
+                                    </article>
+
+                                    <div
+                                        class="ia-operation-student-more"
+                                        t-if="getRemainingStudents(course)"
+                                    >
+                                        +
+                                        <t
+                                            t-esc="
+                                                getRemainingStudents(course)
+                                            "
+                                        />
+
+                                        alumnos adicionales
+                                    </div>
+
+                                </div>
+
+                                <div
+                                    class="ia-operation-enrollments__empty"
+                                    t-else=""
+                                >
+                                    <span>👥</span>
+
+                                    <div>
+                                        <strong>
+                                            Sin alumnos habilitados
+                                        </strong>
+
+                                        <p>
+                                            Todavía no existen matrículas con
+                                            pago validado para este curso.
+                                        </p>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div
+                                class="
+                                    ia-operation-course-card__actions
+                                "
+                            >
+
+                                <button
+                                    t-if="
+                                        course.estado
+                                            !== 'finalizado'
+                                        &amp;&amp;
+                                        course.estado
+                                            !== 'cancelado'
+                                    "
+                                    type="button"
+                                    class="
+                                        ia-operation-action
+                                        ia-operation-action--primary
+                                    "
+                                    t-on-click="
+                                        () =>
+                                            this.openAssignmentModal(
+                                                course
+                                            )
+                                    "
+                                >
+                                    <t
+                                        t-if="
+                                            getMany2OneId(
+                                                course.docente_id
+                                            )
+                                        "
+                                    >
+                                        Cambiar docente
+                                    </t>
+
+                                    <t t-else="">
+                                        Asignar docente
+                                    </t>
+                                </button>
+
+                                <button
+                                    t-if="
+                                        getMany2OneId(
+                                            course.docente_id
+                                        )
+                                        &amp;&amp;
+                                        course.estado
+                                            !== 'ejecucion'
+                                        &amp;&amp;
+                                        course.estado
+                                            !== 'finalizado'
+                                    "
+                                    type="button"
+                                    class="
+                                        ia-operation-action
+                                        ia-operation-action--danger
+                                    "
+                                    t-on-click="
+                                        () =>
+                                            this.removeTeacher(
+                                                course
+                                            )
+                                    "
+                                >
+                                    Quitar docente
+                                </button>
+
+                                <button
+                                    t-if="
+                                        course.estado
+                                            === 'borrador'
+                                    "
+                                    type="button"
+                                    class="ia-operation-action"
+                                    t-on-click="
+                                        () =>
+                                            this.openEnrollments(
+                                                course
+                                            )
+                                    "
+                                >
+                                    Abrir inscripciones
+                                </button>
+
+                                <button
+                                    t-if="
+                                        course.estado
+                                            === 'abierto'
+                                        ||
+                                        course.estado
+                                            === 'completo'
+                                    "
+                                    type="button"
+                                    class="
+                                        ia-operation-action
+                                        ia-operation-action--success
+                                    "
+                                    t-on-click="
+                                        () =>
+                                            this.startCourse(
+                                                course
+                                            )
+                                    "
+                                >
+                                    Iniciar curso
+                                </button>
+
+                                <button
+                                    t-if="
+                                        course.estado
+                                            === 'ejecucion'
+                                    "
+                                    type="button"
+                                    class="
+                                        ia-operation-action
+                                        ia-operation-action--success
+                                    "
+                                    t-on-click="
+                                        () =>
+                                            this.finishCourse(
+                                                course
+                                            )
+                                    "
+                                >
+                                    Finalizar curso
+                                </button>
+
+                                <button
+                                    t-if="
+                                        course.estado
+                                            === 'borrador'
+                                        ||
+                                        course.estado
+                                            === 'abierto'
+                                        ||
+                                        course.estado
+                                            === 'completo'
+                                    "
+                                    type="button"
+                                    class="
+                                        ia-operation-action
+                                        ia-operation-action--danger
+                                    "
+                                    t-on-click="
+                                        () =>
+                                            this.cancelCourse(
+                                                course
+                                            )
+                                    "
+                                >
+                                    Cancelar
+                                </button>
+
+                            </div>
+
+                        </article>
+
+                    </div>
+
+                    <div
+                        class="ia-operations-empty"
+                        t-else=""
+                    >
+                        <span>📚</span>
+                        <h3>No se encontraron cursos</h3>
+
+                        <p>
+                            Ajusta los filtros o registra cursos
+                            desde el módulo Cursos.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="ia-operations-panel">
+
+                    <div class="ia-operations-panel__header">
+
+                        <div>
+                            <span class="ia-operations-eyebrow">
+                                EQUIPO ACADÉMICO
+                            </span>
+
+                            <h3>Docentes</h3>
+                        </div>
+
+                        <div class="ia-operations-filters">
+
+                            <input
+                                type="search"
+                                placeholder="Buscar docente..."
+                                t-model="state.teacherSearch"
+                            />
+
+                        </div>
+
+                    </div>
+
+                    <div
+                        class="ia-teacher-grid"
+                        t-if="filteredTeachers.length"
+                    >
+
+                        <article
+                            class="ia-teacher-card"
+                            t-foreach="filteredTeachers"
+                            t-as="teacher"
+                            t-key="teacher.id"
+                        >
+
+                            <div class="ia-teacher-card__avatar">
+                                <t
+                                    t-esc="
+                                        teacher.name
+                                            ?.charAt(0)
+                                            ?.toUpperCase()
+                                    "
+                                />
+                            </div>
+
+                            <div class="ia-teacher-card__body">
+
+                                <span
+                                    class="
+                                        ia-teacher-card__code
+                                    "
+                                    t-esc="
+                                        teacher.codigo_docente
+                                        || 'Sin código'
+                                    "
+                                />
+
+                                <h4 t-esc="teacher.name"/>
+
+                                <p
+                                    t-esc="
+                                        teacher.work_email
+                                        || 'Sin correo institucional'
+                                    "
+                                />
+
+                                <div class="ia-teacher-card__tags">
+
+                                    <span>
+                                        <t
+                                            t-esc="
+                                                getSelectionLabel(
+                                                    'idioma_docente',
+                                                    teacher.idioma_docente
+                                                )
+                                            "
+                                        />
+                                    </span>
+
+                                    <span>
+                                        <t
+                                            t-esc="
+                                                getSelectionLabel(
+                                                    'modalidad_docente',
+                                                    teacher.modalidad_docente
+                                                )
+                                            "
+                                        />
+                                    </span>
+
+                                </div>
+
+                                <div
+                                    class="
+                                        ia-teacher-card__footer
+                                    "
+                                >
+                                    <span
+                                        t-att-class="
+                                            'ia-teacher-availability '
+                                            +
+                                            'ia-teacher-availability--'
+                                            +
+                                            teacher.disponibilidad_docente
+                                        "
+                                    >
+                                        <t
+                                            t-esc="
+                                                getSelectionLabel(
+                                                    'disponibilidad_docente',
+                                                    teacher.disponibilidad_docente
+                                                )
+                                            "
+                                        />
+                                    </span>
+
+                                    <strong>
+                                        <t
+                                            t-esc="
+                                                teacher.cantidad_cursos_activos
+                                            "
+                                        />
+
+                                        cursos activos
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                        </article>
+
+                    </div>
+
+                    <div
+                        class="ia-operations-empty"
+                        t-else=""
+                    >
+                        <span>👨‍🏫</span>
+                        <h3>No hay docentes registrados</h3>
+
+                        <p>
+                            Registra al primer docente para
+                            comenzar a asignar cursos.
+                        </p>
+                    </div>
+
+                </div>
+
+            </t>
+
+            <!-- MODAL REGISTRAR DOCENTE -->
+
+            <div
+                class="ia-modal-backdrop"
+                t-if="state.showTeacherModal"
+                t-on-click.self="closeTeacherModal"
+            >
+
+                <div class="ia-modal ia-modal--large">
+
+                    <header class="ia-modal__header">
+
+                        <div>
+                            <span class="ia-eyebrow">
+                                EQUIPO ACADÉMICO
+                            </span>
+
+                            <h3>Registrar docente</h3>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="ia-modal__close"
+                            t-on-click="closeTeacherModal"
+                        >
+                            ×
+                        </button>
+
+                    </header>
+
+                    <div class="ia-modal__body">
+
+                        <div class="ia-form-grid">
+
+                            <label
+                                class="
+                                    ia-form-field
+                                    ia-form-field--wide
+                                "
+                            >
+                                <span>Nombre completo *</span>
+
+                                <input
+                                    type="text"
+                                    placeholder="Ejemplo: Ana Torres"
+                                    t-att-value="
+                                        state.teacherForm.name
+                                    "
+                                    t-on-input="
+                                        (event) =>
+                                            this.updateTeacherField(
+                                                'name',
+                                                event
+                                            )
+                                    "
+                                />
+                            </label>
+
+                            <label class="ia-form-field">
+                                <span>Correo institucional</span>
+
+                                <input
+                                    type="email"
+                                    placeholder="docente@centro.edu"
+                                    t-att-value="
+                                        state.teacherForm.work_email
+                                    "
+                                    t-on-input="
+                                        (event) =>
+                                            this.updateTeacherField(
+                                                'work_email',
+                                                event
+                                            )
+                                    "
+                                />
+                            </label>
+
+                            <label class="ia-form-field">
+                                <span>Teléfono</span>
+
+                                <input
+                                    type="text"
+                                    placeholder="999 999 999"
+                                    t-att-value="
+                                        state.teacherForm.work_phone
+                                    "
+                                    t-on-input="
+                                        (event) =>
+                                            this.updateTeacherField(
+                                                'work_phone',
+                                                event
+                                            )
+                                    "
+                                />
+                            </label>
+
+                            <label class="ia-form-field">
+                                <span>Idioma principal *</span>
+
+                                <select
+                                    t-att-value="
+                                        state.teacherForm.idioma_docente
+                                    "
+                                    t-on-change="
+                                        (event) =>
+                                            this.updateTeacherField(
+                                                'idioma_docente',
+                                                event
+                                            )
+                                    "
+                                >
+                                    <option value="ingles">
+                                        Inglés
+                                    </option>
+
+                                    <option value="frances">
+                                        Francés
+                                    </option>
+
+                                    <option value="portugues">
+                                        Portugués
+                                    </option>
+
+                                    <option value="italiano">
+                                        Italiano
+                                    </option>
+
+                                    <option value="aleman">
+                                        Alemán
+                                    </option>
+
+                                    <option value="quechua">
+                                        Quechua
+                                    </option>
+
+                                    <option value="varios">
+                                        Varios idiomas
+                                    </option>
+                                </select>
+                            </label>
+
+                            <label class="ia-form-field">
+                                <span>Nivel de enseñanza</span>
+
+                                <select
+                                    t-att-value="
+                                        state.teacherForm.nivel_docente
+                                    "
+                                    t-on-change="
+                                        (event) =>
+                                            this.updateTeacherField(
+                                                'nivel_docente',
+                                                event
+                                            )
+                                    "
+                                >
+                                    <option value="basico">
+                                        Básico
+                                    </option>
+
+                                    <option value="intermedio">
+                                        Intermedio
+                                    </option>
+
+                                    <option value="avanzado">
+                                        Avanzado
+                                    </option>
+
+                                    <option value="especialista">
+                                        Especialista
+                                    </option>
+                                </select>
+                            </label>
+
+                            <label class="ia-form-field">
+                                <span>Modalidad disponible</span>
+
+                                <select
+                                    t-att-value="
+                                        state.teacherForm.modalidad_docente
+                                    "
+                                    t-on-change="
+                                        (event) =>
+                                            this.updateTeacherField(
+                                                'modalidad_docente',
+                                                event
+                                            )
+                                    "
+                                >
+                                    <option value="todas">
+                                        Todas
+                                    </option>
+
+                                    <option value="presencial">
+                                        Presencial
+                                    </option>
+
+                                    <option value="virtual">
+                                        Virtual
+                                    </option>
+
+                                    <option value="hibrida">
+                                        Híbrida
+                                    </option>
+                                </select>
+                            </label>
+
+                            <label
+                                class="
+                                    ia-form-field
+                                    ia-form-field--full
+                                "
+                            >
+                                <span>Observaciones</span>
+
+                                <textarea
+                                    rows="3"
+                                    placeholder="Certificaciones, experiencia u observaciones"
+                                    t-att-value="
+                                        state.teacherForm.observaciones_docente
+                                    "
+                                    t-on-input="
+                                        (event) =>
+                                            this.updateTeacherField(
+                                                'observaciones_docente',
+                                                event
+                                            )
+                                    "
+                                />
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                    <footer class="ia-modal__footer">
+
+                        <button
+                            type="button"
+                            class="
+                                ia-button
+                                ia-button--secondary
+                            "
+                            t-on-click="closeTeacherModal"
+                            t-att-disabled="
+                                state.savingTeacher
+                            "
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="button"
+                            class="
+                                ia-button
+                                ia-button--primary
+                            "
+                            t-on-click="saveTeacher"
+                            t-att-disabled="
+                                state.savingTeacher
+                            "
+                        >
+                            <t
+                                t-if="
+                                    state.savingTeacher
+                                "
+                            >
+                                Registrando...
+                            </t>
+
+                            <t t-else="">
+                                Registrar docente
+                            </t>
+                        </button>
+
+                    </footer>
+
+                </div>
+
+            </div>
+
+            <!-- MODAL ASIGNAR DOCENTE -->
+
+            <div
+                class="ia-modal-backdrop"
+                t-if="state.showAssignmentModal"
+                t-on-click.self="closeAssignmentModal"
+            >
+
+                <div class="ia-modal">
+
+                    <header class="ia-modal__header">
+
+                        <div>
+                            <span class="ia-eyebrow">
+                                ASIGNACIÓN ACADÉMICA
+                            </span>
+
+                            <h3>Asignar docente</h3>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="ia-modal__close"
+                            t-on-click="closeAssignmentModal"
+                        >
+                            ×
+                        </button>
+
+                    </header>
+
+                    <div class="ia-modal__body">
+
+                        <div
+                            class="ia-operation-assignment-course"
+                            t-if="state.selectedCourse"
+                        >
+                            <span>Curso seleccionado</span>
+
+                            <strong
+                                t-esc="
+                                    state.selectedCourse.nombre
+                                "
+                            />
+
+                            <small>
+                                <t
+                                    t-esc="
+                                        state.selectedCourse.codigo
+                                    "
+                                />
+
+                                ·
+
+                                <t
+                                    t-esc="
+                                        getSelectionLabel(
+                                            'horario',
+                                            state.selectedCourse.horario
+                                        )
+                                    "
+                                />
+                            </small>
+                        </div>
+
+                        <label class="ia-form-field">
+
+                            <span>Docente compatible *</span>
+
+                            <select
+                                t-att-value="
+                                    state.selectedTeacherId
+                                "
+                                t-on-change="
+                                    updateSelectedTeacher
+                                "
+                            >
+                                <option value="">
+                                    Selecciona un docente
+                                </option>
+
+                                <option
+                                    t-foreach="
+                                        assignableTeachers
+                                    "
+                                    t-as="teacher"
+                                    t-key="teacher.id"
+                                    t-att-value="teacher.id"
+                                >
+                                    <t
+                                        t-esc="
+                                            teacher.codigo_docente
+                                        "
+                                    />
+
+                                    —
+
+                                    <t t-esc="teacher.name"/>
+
+                                    —
+
+                                    <t
+                                        t-esc="
+                                            getSelectionLabel(
+                                                'disponibilidad_docente',
+                                                teacher.disponibilidad_docente
+                                            )
+                                        "
+                                    />
+                                </option>
+
+                            </select>
+
+                        </label>
+
+                        <p class="ia-operation-assignment-help">
+                            Solo aparecen docentes compatibles con
+                            el idioma y modalidad del curso. El
+                            servidor también validará conflictos
+                            de horario y fechas.
+                        </p>
+
+                    </div>
+
+                    <footer class="ia-modal__footer">
+
+                        <button
+                            type="button"
+                            class="
+                                ia-button
+                                ia-button--secondary
+                            "
+                            t-on-click="closeAssignmentModal"
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="button"
+                            class="
+                                ia-button
+                                ia-button--primary
+                            "
+                            t-on-click="assignTeacher"
+                            t-att-disabled="
+                                state.processingCourseId
+                            "
+                        >
+                            Asignar docente
+                        </button>
+
+                    </footer>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </t>
+
+</templates>

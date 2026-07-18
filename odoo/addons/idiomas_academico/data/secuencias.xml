@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="1">
+
+    <record id="sequence_idiomas_curso" model="ir.sequence">
+        <field name="name">Código de curso</field>
+        <field name="code">idiomas.curso</field>
+        <field name="prefix">CUR-%(year)s-</field>
+        <field name="padding">4</field>
+        <field name="number_increment">1</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="sequence_idiomas_estudiante" model="ir.sequence">
+        <field name="name">Código de estudiante</field>
+        <field name="code">idiomas.estudiante</field>
+        <field name="prefix">EST-%(year)s-</field>
+        <field name="padding">5</field>
+        <field name="number_increment">1</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="sequence_idiomas_matricula" model="ir.sequence">
+        <field name="name">Código de matrícula</field>
+        <field name="code">idiomas.matricula</field>
+        <field name="prefix">MAT-%(year)s-</field>
+        <field name="padding">5</field>
+        <field name="number_increment">1</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_idiomas_pago" model="ir.sequence">
+        <field name="name">Secuencia de pagos</field>
+        <field name="code">idiomas.pago</field>
+        <field name="prefix">PAG-%(year)s-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record
+        id="seq_idiomas_docente"
+        model="ir.sequence"
+    >
+        <field name="name">
+            Docente del centro de idiomas
+        </field>
+
+        <field name="code">
+            idiomas.docente
+        </field>
+
+        <field name="prefix">
+            DOC-
+        </field>
+
+        <field name="padding">
+            5
+        </field>
+
+        <field
+            name="company_id"
+            eval="False"
+        />
+    </record>
+
+    <record id="seq_idiomas_material" model="ir.sequence">
+        <field name="name">
+            Código de material del Centro de Idiomas
+        </field>
+
+        <field name="code">
+            idiomas.material
+        </field>
+
+        <field name="prefix">
+            MAT-
+        </field>
+
+        <field name="padding">
+            5
+        </field>
+
+        <field name="number_next">
+            1
+        </field>
+
+        <field name="number_increment">
+            1
+        </field>
+
+        <field name="company_id" eval="False"/>
+    </record>
+
+
+</odoo>
